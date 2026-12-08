@@ -1,0 +1,21 @@
+\begin{table*}[t]
+\centering
+\caption{Porównanie modeli: 10 podziałów grupowych w train (średnia $\pm$ odchylenie standardowe). Czas -- średni czas uczenia w jednym podziale.}
+\label{tab:modele}
+\small
+\begin{tabular}{@{}llccccccr@{}}
+\toprule
+Model & Ustawienia & ROC AUC & AP & P@10\% & P@20\% & F1 (0,5) & AUC uczenie & Czas [s]\\
+\midrule
+RF & las losowy, 500 drzew, liść $\geq 10$ & 0{,}611 $\pm$ 0{,}042 & 0{,}241 $\pm$ 0{,}031 & 0{,}258 $\pm$ 0{,}059 & 0{,}257 & 0{,}022 & 0{,}988 & 2{,}39\\
+LR ElasticNet & regresja logistyczna L1+L2, $C=0{,}1$ & 0{,}610 $\pm$ 0{,}035 & 0{,}248 $\pm$ 0{,}040 & 0{,}292 $\pm$ 0{,}089 & 0{,}240 & 0{,}312 & 0{,}777 & 0{,}55\\
+ExtraTrees & ExtraTrees, 500 drzew, liść $\geq 10$ & 0{,}598 $\pm$ 0{,}041 & 0{,}230 $\pm$ 0{,}029 & 0{,}242 $\pm$ 0{,}056 & 0{,}229 & 0{,}065 & 0{,}988 & 1{,}88\\
+SVM & SVM z jądrem RBF, $C=1$ & 0{,}595 $\pm$ 0{,}037 & 0{,}247 $\pm$ 0{,}042 & 0{,}299 $\pm$ 0{,}099 & 0{,}250 & 0{,}008 & 0{,}981 & 4{,}45\\
+HGB & gradient boosting (HGB), głęb. 3, 200 drzew & 0{,}591 $\pm$ 0{,}041 & 0{,}239 $\pm$ 0{,}025 & 0{,}265 $\pm$ 0{,}050 & 0{,}221 & 0{,}281 & 0{,}931 & 0{,}65\\
+LR (baseline) & regresja logistyczna, $C=1$ (etap 1) & 0{,}588 $\pm$ 0{,}045 & 0{,}233 $\pm$ 0{,}038 & 0{,}267 $\pm$ 0{,}076 & 0{,}230 & 0{,}301 & 0{,}803 & 0{,}08\\
+kNN & $k$ najbliższych sąsiadów, $k=50$ & 0{,}577 $\pm$ 0{,}038 & 0{,}223 $\pm$ 0{,}038 & 0{,}232 $\pm$ 0{,}068 & 0{,}248 & 0{,}000 & 0{,}741 & 0{,}04\\
+MLP & sieć MLP, 32 neurony & 0{,}569 $\pm$ 0{,}049 & 0{,}229 $\pm$ 0{,}069 & 0{,}239 $\pm$ 0{,}125 & 0{,}220 & 0{,}076 & 0{,}760 & 0{,}16\\
+Dummy & losowy (częstość klas) & 0{,}491 $\pm$ 0{,}018 & 0{,}175 $\pm$ 0{,}013 & 0{,}171 $\pm$ 0{,}047 & 0{,}186 & 0{,}158 & 0{,}498 & 0{,}03\\
+\bottomrule
+\end{tabular}
+\end{table*}
