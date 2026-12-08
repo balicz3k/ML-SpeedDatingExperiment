@@ -43,14 +43,14 @@
    "imputacja": "KNN (k=5)",
    "ROC AUC mean": 0.603,
    "ROC AUC std": 0.042,
-   "AP mean": 0.242,
-   "AP std": 0.04,
-   "balanced acc mean": 0.562,
+   "AP mean": 0.241,
+   "AP std": 0.039,
+   "balanced acc mean": 0.561,
    "balanced acc std": 0.033,
-   "F1 (match) mean": 0.308,
+   "F1 (match) mean": 0.306,
    "F1 (match) std": 0.039,
    "accuracy mean": 0.591,
-   "accuracy std": 0.037
+   "accuracy std": 0.038
   },
   {
    "imputacja": "MICE",
@@ -62,7 +62,7 @@
    "balanced acc std": 0.02,
    "F1 (match) mean": 0.309,
    "F1 (match) std": 0.027,
-   "accuracy mean": 0.589,
+   "accuracy mean": 0.588,
    "accuracy std": 0.033
   },
   {
