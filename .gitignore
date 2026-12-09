@@ -18,3 +18,6 @@ raport/*.fls
 raport/*.fdb_latexmk
 raport/*.bbl
 raport/*.blg
+
+# Paczka do oddania (PDF + zip z git archive)
+raport/do_oddania/
