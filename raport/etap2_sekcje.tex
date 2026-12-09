@@ -1,0 +1,326 @@
+\section{Etap 2: porównanie modeli}
+\label{sec:modele}
+Wszystkie modele dostają te same dane, ten sam potok przetwarzania z~etapu~1
+(imputacja medianą, logarytm dochodów, standaryzacja, one-hot) i~te same 10 podziałów
+walidacyjnych po falach. Ustawienia są rozsądne, ale niestrojone. Wspólny kod jest w~module
+\texttt{src/speed\_dating.py}, z~którego korzystają notatniki 4--6; po przeniesieniu kodu
+notatnik~4 daje te same liczby co w~etapie~1.
+
+Tabela~\ref{tab:modele} pokazuje wyniki. Najlepszy średni ROC AUC ma
+\textbf{\BestModel} (las losowy): \RfAuc{} $\pm$ \RfAucStd{} wobec \BaseAuc{} $\pm$ \BaseAucStd{}
+dla baseline. W~tych samych podziałach różnica wynosi średnio \GainMean{} na korzyść lasu,
+który wygrywa w~\GainWins{} z~10 podziałów. Zysk jest więc mniejszy niż rozrzut między
+podziałami. Prawie ten sam wynik daje regresja z~regularyzacją L1+L2 (\EnetAuc{} $\pm$ \EnetAucStd{}),
+która jest kilka razy szybsza i~prawie się nie przeucza.
+Kolumna ,,AUC uczenie'' pokazuje przeuczenie: las (\RfTrainAuc), ExtraTrees (\EtTrainAuc) i~SVM (\SvmTrainAuc) osiągają
+na danych uczących prawie 1, a~na walidacji ok.\ 0,6.
+
+F1 przy progu 0,5 jest bardzo niskie dla lasu, SVM, kNN i~MLP. To nie znaczy, że te modele
+są złe: ich wyniki nie są skalibrowane tak, żeby próg 0,5 miał sens, więc prawie nigdy
+nie mówią ,,match''. Dlatego porównuję modele miarami rankingu (ROC AUC, AP, precision@k).
+
+Modele z~losowością (las, ExtraTrees, MLP, SVM, HGB) powtórzyłem na 5 ziarnach. Odchylenie
+średniego ROC AUC między ziarnami wynosi najwyżej \SeedStdMax{} (\SeedStdModel),
+czyli dużo mniej niż między podziałami danych.
+
+\input{tab_modele.tex}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\columnwidth]{../out/e2_porownanie_modeli.png}
+\caption{Lewo: ROC AUC w~10 podziałach. Prawo: ROC AUC na części uczącej (szare) i~na walidacji.}
+\label{fig:modele}
+\end{figure}
+
+\section{Najpewniejsze predykcje (top 10\%)}
+Organizator nie musi oceniać wszystkich par. Wystarczy mu lista par, którym model najbardziej
+ufa. Mierzę to \textbf{precision@k}: jaki odsetek spośród $k$\% najwyżej ocenionych spotkań
+to naprawdę matche. Losowy wybór daje udział matchy w~danych (\MatchRateTrain\%).
+
+W~top 10\% najlepszy jest \textbf{\BestTopModel}: precision@10\% = \SvmPtop{} $\pm$ \SvmPtopStd,
+czyli w~najpewniejszej dziesiątce par prawie co trzecia kończy się matchem.
+Las losowy, choć ma najwyższy ROC AUC, w~top 10\% wypada słabiej (\RfPtop).
+Regresja ElasticNet jest blisko SVM (\EnetPtop), a~baseline osiąga \BasePtop.
+Na rysunku~\ref{fig:topk} widać, że przewaga modeli nad losowaniem jest największa
+właśnie dla małych $k$ i~maleje, gdy wskazujemy więcej par. Wniosek: model najlepszy
+w~średniej nie musi być najlepszy na samej górze rankingu, a~wybór zależy od tego,
+jak model będzie używany.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\columnwidth]{../out/e2_precision_at_k.png}
+\caption{Precision@k na przewidywaniach spoza foldu (8 foldów po falach); linia przerywana -- losowy wybór.}
+\label{fig:topk}
+\end{figure}
+
+\section{Czy modele mylą się tak samo?}
+Każde spotkanie z~train dostaje jedno przewidywanie od modelu, który go nie widział
+(8 foldów po 2 fale). Żeby nie porównywać kalibracji, każdy model wskazuje jako ,,match''
+tyle spotkań, ile jest matchy (\MatchRateTrain\%). Następnie liczę dla każdej pary modeli
+(rys.~\ref{fig:bledy}):
+\begin{itemize}
+\item odsetek spotkań, na których \emph{oba} modele się mylą,
+\item korelację Spearmana wyników -- czy modele podobnie szeregują pary,
+\item Q-statystykę Yule'a -- 1 oznacza, że modele mylą się zawsze razem, 0 -- niezależnie,
+\item kappę Cohena -- zgodność decyzji ponad przypadek.
+\end{itemize}
+
+Średnia korelacja wyników wynosi \SpearmanMean, Q-statystyka \QMean, a~kappa \KappaMean.
+Modele mylą się więc w~dużej mierze na tych samych spotkaniach (wysokie Q), choć szeregują
+pary tylko umiarkowanie podobnie. Najbardziej podobne są modele z~tej samej rodziny
+(dwie regresje, las i~ExtraTrees). Na \AllWrong\% spotkań mylą się wszystkie modele naraz.
+Oznacza to, że zespół modeli może pomóc tylko trochę: składniki nie uzupełniają się mocno.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\columnwidth]{../out/e2_zgodnosc_bledow.png}
+\caption{Zgodność błędów: wspólne błędy, korelacja wyników, Q-statystyka i~kappa.}
+\label{fig:bledy}
+\end{figure}
+
+\section{Błędy w grupach danych}
+Dla baseline i~najlepszego modelu sprawdziłem ROC AUC i~odsetek błędów w~grupach:
+wiek kobiety i~mężczyzny, rasa, para tej samej lub różnej rasy, cel przyjścia (\texttt{goal}),
+różnica wieku i~fala (tab.~\ref{tab:grupy}, rys.~\ref{fig:grupy}).
+
+\textbf{Komentarz.} Największe różnice są między falami: ROC AUC najlepszego modelu waha
+się od \WaveAucMin{} do \WaveAucMax, a~w~\WavesBelowHalf{} z~\NWaves{} fal jest poniżej 0,5.
+To ta sama przyczyna, dla której wynik tak mocno zależy od podziału: każda fala to inne
+wydarzenie i~inni ludzie. Ciekawa jest rasa: pary \emph{tej samej} rasy są trudniejsze
+(baseline \RaceSameAucBase, las \RaceSameAucBest) niż pary różnej rasy (\RaceDiffAucBase{}
+i~\RaceDiffAucBest). Same rasy model używa jako sygnału ,,większa szansa'', ale wewnątrz takich par
+nie umie już odróżnić matchy. Odsetek błędów jest wyższy w~grupach, w~których matchy jest
+więcej (np.\ najmłodsze kobiety, pary tej samej rasy), bo model wskazuje stałą liczbę par.
+Las poprawia baseline w~nieco ponad połowie grup. W~małych grupach (ok.\ 100--250 spotkań,
+np.\ cel ,,poważny związek'') wyniki są bardzo niepewne. Nie widzę grupy, w~której model
+działałby systematycznie źle -- różnice są podobnej wielkości co losowy rozrzut między falami.
+
+\input{tab_grupy.tex}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.92\textwidth]{../out/e2_bledy_w_grupach.png}
+\caption{ROC AUC w~grupach: szare -- baseline, niebieskie -- las losowy. Linia kropkowana -- wynik na całym train.}
+\label{fig:grupy}
+\end{figure*}
+
+\section{Selekcja cech}
+Porównałem trzy metody wyboru cech: \textbf{filtr korelacji} (cechy najsilniej skorelowane
+z~matchem, bez cech skorelowanych ze sobą powyżej 0,8), \textbf{RFE} (regresja logistyczna
+usuwa po 10\% najsłabszych cech) i~\textbf{ważność w~lesie ExtraTrees}. Selekcja jest
+krokiem potoku, więc w~każdym podziale wybiera cechy tylko na części uczącej
+-- walidacja nie wpływa na wybór.
+
+Krzywa liczba cech $\to$ ROC AUC (rys.~\ref{fig:selekcja}) wygląda inaczej dla dwóch modeli.
+\textbf{Regresja} wyraźnie zyskuje: z~\SelK{} cechami (\SelMethod) osiąga \SelAuc{} $\pm$ \SelStd{}
+zamiast \BaseAuc{} na wszystkich \NAllFeatures{} cechach. Zbyt wiele cech to dla niej szum,
+do którego się dopasowuje. \textbf{Las} sam wybiera cechy przy podziałach i~selekcja mu
+nie pomaga (najlepiej \SelBestModelAuc{} przy \SelBestModelK{} cechach).
+
+Cechy, które filtr wybierał w~co najmniej 8 z~10 podziałów (\NStable):
+\input{cechy_stabilne.tex}
+Są to głównie: czego partner szuka u~innych (np.\ wspólne zainteresowania), jak osoby
+oceniają same siebie (zabawa, ambicja), zainteresowania (koncerty, telewizja, filmy, joga),
+jak często mężczyzna randkuje i~wychodzi, kierunek studiów i~kariera, zgodność kierunku
+pary, czesne i~wiek.
+
+Rysunek~\ref{fig:perm} pokazuje ważność permutacyjną dla lasu: o~ile spada ROC AUC, gdy
+przemieszam jedną cechę na walidacji. Najważniejsza jest waga, jaką partner przykłada do
+wspólnych zainteresowań (\texttt{pf\_o\_sha}); pozostałe spadki to tysięczne części, często
+mniejsze niż ich rozrzut. Żadna pojedyncza cecha nie niesie więc dużo informacji.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\columnwidth]{../out/e2_selekcja_krzywa.png}
+\caption{Liczba cech po selekcji a~ROC AUC (10 podziałów); kropkowana linia -- wszystkie cechy.}
+\label{fig:selekcja}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.9\columnwidth]{../out/e2_waznosc_permutacyjna.png}
+\caption{Ważność permutacyjna 15 cech dla lasu losowego (średnia i~odchylenie z~10 podziałów).}
+\label{fig:perm}
+\end{figure}
+
+\section{Zespoły modeli}
+Składniki to cztery różne modele o~podobnym wyniku: regresja ElasticNet, las, gradient
+boosting (HGB) i~SVM. Sprawdziłem:
+\begin{itemize}
+\item \textbf{głosowanie większościowe (hard)} -- każdy składnik głosuje ,,match'' albo nie,
+wynik to udział głosów,
+\item \textbf{głosowanie miękkie (soft)} -- średnia prawdopodobieństw,
+\item \textbf{stacking} -- meta-model (regresja logistyczna) uczy się na przewidywaniach
+składników z~wewnętrznych foldów po falach, którym składnikom ufać,
+\item \textbf{bagging} -- 25 kopii modelu uczonych na losowych podpróbach 80\% wierszy.
+\end{itemize}
+
+Najlepszy zespół to \textbf{\BestEnsemble}. Względem najlepszego składnika (\BestComponent)
+różnica w~tych samych podziałach wynosi \EnsGain{} $\pm$ \EnsGainStd{} (zespół lepszy w~\EnsWins/10
+podziałów). Głosowanie miękkie (\SoftAuc) działa, bo uśrednia szum czterech różnych modeli.
+Głosowanie większościowe (\HardAuc) traci informację -- zostaje tylko 0--4 głosów zamiast
+ciągłego wyniku. Stacking (\StackAuc) wypadł gorzej od składników: meta-model uczy się wag
+na małej liczbie fal, więc sam się przeucza. Nadał składnikom wagi: ElasticNet \MetaEnet,
+las \MetaRf, HGB \MetaHgb, SVM \MetaSvm{} -- najbardziej ufa lasowi.
+Bagging regresji nie pomaga (\BagEnetAuc; regresja jest stabilna, a~uczenie trwa bardzo długo),
+bagging HGB trochę pomaga (\BagHgbAuc{} wobec \HgbAuc), bo uśrednia bardziej zmienny model.
+
+\textbf{Przykład.} W~notatniku~5 (sekcja 6) pokazuję dwa prawdziwe matche: jeden, który stacking
+postawił wysoko, choć składniki średnio niżej (zespół pomógł), i~drugi, który najlepszy
+składnik stawiał wysoko, a~stacking zepchnął w~dół (zaszkodził). W~pierwszym przypadku
+ElasticNet i~SVM postawiły parę wysoko, las i~HGB nisko, a~stacking
+poszedł za większością wysokich ocen. W~drugim parę wysoko widział tylko HGB, któremu
+meta-model daje najmniejszą wagę, więc stacking ją zepchnął. Stacking stawia wyżej niż średnio
+składniki tylko \StackImproved\% matchy -- tyle co rzut monetą.
+
+\textbf{Czy to ma sens?} Zespół kosztuje kilka razy więcej czasu (tab.~\ref{tab:zespoly}),
+a~zysk jest mniejszy niż rozrzut między podziałami. Składniki mylą się na tych samych
+spotkaniach (sekcja o~zgodności błędów), więc nie mają czego od siebie ,,pożyczyć''.
+W~tym problemie zespół jest poprawny metodycznie, ale nie daje wyraźnej przewagi.
+
+\input{tab_zespoly.tex}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\columnwidth]{../out/e2_zespoly.png}
+\caption{ROC AUC składników (niebieskie) i~zespołów (pomarańczowe), 10 podziałów.}
+\label{fig:zespoly}
+\end{figure}
+
+\section{Strojenie hiperparametrów}
+\subsection{Protokół}
+Stroję najlepszy model z~porównania, czyli las losowy. Z~train wydzieliłem \textbf{holdout}:
+3 całe fale (\HoldWaves; \NHold{} spotkań), których strojenie nie widzi. Na pozostałych
+13 falach (\NTune{} spotkań) każdą konfigurację oceniam w~10 podziałach grupowych.
+\textbf{Metryka wyboru:} średni ROC AUC w~tych podziałach. Zwycięzcę każdej metody uczę
+na całej części strojenia i~sprawdzam raz na holdoucie. Test pozostaje nietknięty.
+
+Strojone parametry lasu (500 drzew): minimalna liczba spotkań w~liściu (1--80), odsetek
+cech losowanych przy podziale (0,02--0,6), maksymalna głębokość (brak, 4, 8, 16), ważenie
+klas (tak/nie) i~metoda imputacji (mediana albo KNN).
+
+\subsection{Trzy metody}
+\textbf{Grid search} -- pełna siatka 4~$\times$~4 = \GridN{} konfiguracji dla liczby spotkań
+w~liściu i~odsetka cech. \textbf{Optuna}~\cite{akiba2019} -- \OptunaTrials{} prób algorytmu TPE, który na podstawie
+poprzednich prób wybiera obiecujące obszary; powtórzone na 3 ziarnach (rozrzut najlepszych
+wyników \OptunaSpread). \textbf{Algorytm genetyczny} (własna implementacja):
+\begin{itemize}
+\item chromosom = 5 hiperparametrów + maska \NFeatures{} cech (1 = cecha używana),
+\item fitness = średni ROC AUC w~10 podziałach (jak wyżej),
+\item populacja \GaPop, \GaGen{} pokoleń, selekcja turniejowa (3 osobniki), 2 najlepsze
+przechodzą bez zmian (elitaryzm),
+\item krzyżowanie jednorodne ($p=0{,}9$), mutacja genu ($p=0{,}25$) i~bitu maski ($p=2/123$),
+\item budżet: \GaEvals{} ocenionych konfiguracji (najlepsze ziarno; 3 ziarna, rozrzut \GaSpread).
+\end{itemize}
+Rysunek~\ref{fig:ga} pokazuje fitness w~pokoleniach, a~rys.~\ref{fig:budzet} -- najlepszy
+wynik w~zależności od liczby ocenionych konfiguracji.
+
+\input{tab_strojenie.tex}
+
+\subsection{Przed i po strojeniu}
+Wszystkie trzy metody podniosły średni ROC AUC w~CV względem lasu przed strojeniem
+(\DefaultCv{} $\pm$ \DefaultCvStd): grid search do \GridCv, Optuna do \OptunaCv, algorytm
+genetyczny do \GaCv. Na holdoucie poprawa jest mniejsza: z~\DefaultHold{} do \GridHold{} (grid),
+\OptunaHold{} (Optuna) i~\GaHold{} (GA). Różnica między CV a~holdoutem pokazuje, jaka część
+,,poprawy'' to dopasowanie do foldów. Jest największa dla GA, bo przeszukuje największą
+przestrzeń (hiperparametry i~\NFeatures{} bitów maski), ale GA i~tak wypada najlepiej z~metod strojenia
+także na holdoucie. Optuna jest lepsza od grid w~CV, a~gorsza na holdoucie -- różnice między
+metodami są mniejsze niż odchylenie między podziałami.
+
+Grid jest najtańszy, ale sprawdza tylko 2 parametry. Optuna po kilkudziesięciu próbach dochodzi do
+swojego najlepszego wyniku. GA potrzebuje kilkuset ocen, a~jego przewaga pojawia się dopiero
+wtedy, gdy zaczyna usuwać cechy (rys.~\ref{fig:budzet}). Wszystkie metody wybrały bardzo mały
+odsetek cech losowanych przy podziale: drzewa są wtedy bardziej losowe i~mniej się przeuczają.
+Imputacja KNN nie wygrała w~żadnej metodzie.
+
+Dodatkowi kandydaci: regresja z~selekcją \SelK{} cech na części strojenia osiąga tylko \SelCandCv{}
+(holdout \SelCandHold). Liczbę cech wybrałem w~notatniku~5 na podziałach całego train, więc część
+jej przewagi była dopasowaniem do tamtych podziałów. Zespół (głosowanie miękkie) ma w~CV \EnsCandCv,
+a~na holdoucie \EnsCandHold{} -- najwięcej ze wszystkich, ale reguła wyboru patrzy na CV.
+
+
+Wybrane parametry:
+\begin{itemize}\raggedright
+\item grid: \GridParams;
+\item Optuna: \OptunaParams;
+\item algorytm genetyczny: \GaParams; \GaNFeatures{} z~\NFeatures{} cech.
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\columnwidth]{../out/e2_ga_pokolenia.png}
+\caption{Algorytm genetyczny: najlepszy, średni i~najgorszy fitness w~pokoleniach (lewo)
+oraz liczba cech najlepszego osobnika (prawo).}
+\label{fig:ga}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\columnwidth]{../out/e2_strojenie_budzet.png}
+\caption{Najlepszy dotąd średni ROC AUC a~liczba ocenionych konfiguracji.}
+\label{fig:budzet}
+\end{figure}
+
+\section{Śledzenie eksperymentów}
+Każda próba jest dopisywana do pliku CSV w~\texttt{out/eksperymenty/}: konfiguracja (parametry,
+dla GA także maska cech i~numer pokolenia), średnia i~odchylenie metryk w~podziałach oraz
+czas. Osobne pliki mają: porównanie modeli, selekcja cech, zespoły, grid search, Optuna,
+algorytm genetyczny, podsumowanie strojenia i~ocena na teście. Na ich podstawie da się
+odtworzyć każdy wybór w~raporcie -- np.\ posortować \texttt{ga.csv} po ROC AUC i~odczytać
+zwycięską maskę. Wszystkie losowe elementy mają ustalone ziarno (42 lub kolejne).
+
+\section{Ocena końcowa na zbiorze testowym}
+\textbf{Reguła wyboru} (ustalona przed sprawdzeniem holdoutu): zamrażam kandydata
+o~najwyższym średnim ROC AUC w~CV na części strojenia -- spośród wyników strojenia,
+najlepszej selekcji cech i~najlepszego zespołu. Jeśli na holdoucie wypadnie gorzej niż
+las bez strojenia, zostaję przy lesie bez strojenia. Zamrożony wariant: \textbf{\FinalVariant}.
+
+Zamrożone warianty nauczyłem na całym train i~oceniłem \textbf{jeden raz} na teście
+(tab.~\ref{tab:test}, rys.~\ref{fig:test}). Baseline osiąga ROC AUC \TestBaseAuc, a~wariant
+zamrożony \TestFinalAuc{} (95\% przedział bootstrap: \CiLow--\CiHigh; różnica do baseline:
+od \CiDiffLow{} do \CiDiffHigh).
+
+Las nastrojony algorytmem genetycznym ma na teście najwyższy ROC AUC i~AP (\TestFinalAp) oraz
+najwyższy precision@10\%: \TestFinalPtop{} wobec \TestBasePtop{} dla baseline (w~teście matchem
+kończy się \MatchTest\% spotkań). Przedział ufności różnicy leży w~całości powyżej zera, ale jego
+dolna granica jest bliska zeru -- przewaga jest prawdziwa, choć mała. Kolejność na teście zgadza się
+z~holdoutem tylko częściowo: zespół, najlepszy na holdoucie, na teście wypada jak las bez strojenia
+(\TestEnsAuc). Regresja z~selekcją cech (\TestSelAuc) jest wyraźnie lepsza od baseline przy tym
+samym modelu -- mniej cech to mniej przeuczenia.
+
+F1 przy progu 0,5 jest dla lasu bardzo niskie (\TestFinalFone), bo las prawie nigdy nie daje
+prawdopodobieństwa powyżej 0,5. Do decyzji ,,zaprosić / nie zaprosić'' trzeba dobrać próg.
+Próg dobrany na holdoucie (\FinalThreshold) na teście wskazuje więcej par, niż zakładałem, bo
+rozkład wyników zmienia się między falami (rys.~\ref{fig:test}, prawo). Las mocno się przeucza
+(ROC AUC na danych uczących \TestFinalTrainAuc), ale na nowych falach i~tak szereguje najlepiej.
+
+
+\input{tab_test.tex}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{../out/e2_test_koncowy.png}
+\caption{Test: krzywe ROC, precision@k i~macierz pomyłek wariantu zamrożonego. Próg dobrany
+na holdoucie tak, żeby tam model wskazywał \MatchRateTrain\% spotkań.}
+\label{fig:test}
+\end{figure*}
+
+\section{Wnioski i ograniczenia}
+\begin{itemize}
+\item \textbf{Wynik:} najlepszy wariant (las losowy, hiperparametry i~maska cech z~algorytmu
+genetycznego) ma na teście ROC AUC \TestFinalAuc{} wobec \TestBaseAuc{} dla baseline z~etapu~1,
+a~w~top 10\% par trafia \TestFinalPtop{} matchy zamiast \TestBasePtop.
+\item \textbf{Co pomogło:} ograniczanie przeuczenia -- regularyzacja regresji, mniej cech,
+bardziej losowe drzewa. \textbf{Co nie pomogło:} kNN, MLP, stacking i~głosowanie większościowe;
+zespoły dają najwyżej setne części ROC AUC, bo modele mylą się na tych samych parach.
+\item \textbf{Zgodność z~literaturą:} jak u~Joel i~in.~\cite{joel2017}, sympatii konkretnej pary
+prawie nie da się przewidzieć z~ankiet sprzed spotkania. ROC AUC ok.\ 0,6 to realny pułap
+dla tych danych, a~nie błąd modelu.
+\item \textbf{Ograniczenia:} tylko 21 wydarzeń, więc wynik silnie zależy od tego, które fale
+trafią do walidacji (odchylenie ok.\ \RfAucStd{} między podziałami). Test i~holdout mają po
+kilka fal, więc ich wyniki też są niepewne (szeroki przedział bootstrap). GA przeszukuje dużą
+przestrzeń i~część jego wyniku w~CV to dopasowanie do foldów (CV \GaCv, holdout \GaHold).
+Próg decyzji nie przenosi się dobrze między falami.
+\item \textbf{Co dalej:} cechy opisujące dopasowanie pary (np.\ czego szuka jedna osoba a~jak
+opisuje siebie druga), kalibracja prawdopodobieństw i~ranking par osobno w~każdej fali.
+\end{itemize}

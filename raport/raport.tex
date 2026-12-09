@@ -1,7 +1,8 @@
 \documentclass[10pt,twocolumn,a4paper]{article}
-% Kompilacja: pdfLaTeX + BibTeX (latexmk -pdf raport_etap1.tex).
-% Liczby oznaczone makrami (\TestAuc itd.) pochodzą z pliku wyniki.tex,
-% generowanego przez notatnik 4_etap1_model.ipynb.
+% Kompilacja: pdfLaTeX + BibTeX (latexmk -pdf raport.tex).
+% Liczby oznaczone makrami pochodzą z plików generowanych przez notatniki:
+% wyniki.tex (4_etap1_model), wyniki_etap2_modele.tex (5_etap2_modele),
+% wyniki_etap2_strojenie.tex (6_etap2_strojenie) oraz tabel tab_*.tex.
 \usepackage[T1]{fontenc}
 \usepackage[utf8]{inputenc}
 \IfFileExists{polski.sty}{\usepackage{polski}}{%
@@ -13,9 +14,12 @@
 \usepackage{microtype,graphicx}
 \usepackage{booktabs,tabularx,array}
 \usepackage{amsmath,amssymb}
-\usepackage{enumitem,placeins,xcolor,xurl,float,needspace,etoolbox}
+\usepackage{enumitem,placeins,xcolor,xurl,float,needspace,etoolbox,adjustbox}
+% szerokie tabele generowane przez notatniki: zmniejszane do szerokości kolumny/strony
+\BeforeBeginEnvironment{tabular}{\begin{adjustbox}{max width=\linewidth}}
+\AfterEndEnvironment{tabular}{\end{adjustbox}}
 \usepackage[hidelinks,breaklinks=true]{hyperref}
-\hypersetup{pdftitle={Speed Dating Experiment -- raport projektowy, etap 1}}
+\hypersetup{pdftitle={Speed Dating Experiment -- raport projektowy}}
 \setlist[itemize]{leftmargin=*,itemsep=1pt,topsep=3pt}
 \setlist[description]{leftmargin=0pt,labelsep=4pt,itemsep=3pt}
 \setlength{\emergencystretch}{1em}
@@ -27,25 +31,30 @@
 \renewcommand{\refname}{Bibliografia}
 
 \input{wyniki.tex}
+\input{wyniki_etap2_modele.tex}
+\input{wyniki_etap2_strojenie.tex}
 \newcommand{\TematProjektu}{Speed Dating -- czy będzie obustronna sympatia?}
 \newcommand{\TypZadania}{klasyfikacja binarna (match / brak matcha)}
 
 \title{\TematProjektu\\[2mm]
-\large Zaawansowane metody uczenia maszynowego -- raport, etap~1}
+\large Zaawansowane metody uczenia maszynowego -- raport końcowy (etap~1 i~2)}
 \author{Jakub Balicki\\\small Numer albumu: 148889\\\small Informatyka II st., Data Science, grupa DS1}
-\date{18 listopada 2026}
+\date{grudzień 2026}
 \begin{document}
 \maketitle
 
 \begin{abstract}
 Na danych z~eksperymentu speed dating sprawdzam, czy da się przewidzieć,
 że po kilkuminutowej rozmowie obie osoby zechcą spotkać się ponownie (\emph{match}).
-Korzystam tylko z~informacji znanych przed rozmową, czyli z~ankiet wypełnionych
-przy zapisie. Match zdarza się w~ok.\ 16\% spotkań. W~etapie~1 przygotowałem dane,
-porównałem pięć metod uzupełniania braków i~zbudowałem prosty model bazowy
-(regresja logistyczna bez strojenia). Na zbiorze testowym osiąga on ROC AUC =
-\TestAuc{} (model losowy: \DummyAuc{}). Model jest więc lepszy od losowania, ale słaby,
-co pokrywa się z~wynikami innych badań.
+Korzystam tylko z~ankiet wypełnionych przed rozmową; match zdarza się w~ok.\ 16\% z~4184 spotkań.
+Dane dzielę po całych wydarzeniach (falach), żeby ta sama osoba nie była w~treningu i~teście.
+W~etapie~1 przygotowałem dane i~model bazowy (regresja logistyczna). W~etapie~2 porównałem
+9 modeli, sprawdziłem ich najpewniejsze predykcje, zgodność błędów i~błędy w~grupach,
+wybór cech, zespoły modeli oraz strojenie (grid search, Optuna, algorytm genetyczny)
+z~osobnym holdoutem. Najlepszy wariant -- las losowy nastrojony algorytmem genetycznym --
+osiąga na teście ROC AUC \TestFinalAuc{} wobec \TestBaseAuc{} dla baseline, a~wśród 10\%
+najpewniejszych par trafia \TestFinalPtop{} matchy. Poprawa jest realna, ale mała: z~ankiet
+prawie nie da się przewidzieć sympatii konkretnej pary, a~wynik mocno zależy od wydarzenia.
 \end{abstract}
 
 \section{Problem, motywacja i cel}
@@ -155,6 +164,8 @@ mają wspólnych uczestników.
 \item \textbf{Validation:} 10 razy wydzielam z~train 20\% fal (ziarna 42--51)
 i~na nich porównuję warianty.
 \item \textbf{Test:} \NTest{} spotkań (fale 1, 2, 9, 16, 18) -- jedna ocena na końcu.
+\item \textbf{Holdout} (etap~2): z~train wydzielam 3 fale (\HoldWaves), których strojenie
+nie widzi; służą tylko do sprawdzenia wybranych wariantów.
 \end{itemize}
 
 Uzupełnianie braków, skalowanie i~one-hot są dopasowywane tylko na części treningowej,
@@ -169,7 +180,8 @@ stawia pary z~matchem wyżej niż pozostałe, niezależnie od progu decyzji.
 
 \noindent\textbf{Miary pomocnicze:} F1 i~balanced accuracy przy progu 0,5 (czy model trafia
 matche, nie ignorując rzadkiej klasy) oraz average precision (jakość rankingu przy
-rzadkiej klasie). Accuracy podaję tylko informacyjnie.
+rzadkiej klasie). Accuracy podaję tylko informacyjnie. W~etapie~2 dochodzi
+\textbf{precision@k}: odsetek matchy wśród $k$\% spotkań z~najwyższym wynikiem modelu.
 
 \section{Preprocessing i baseline}
 \textbf{Kolejność przetwarzania:}
@@ -236,9 +248,7 @@ dawały podobny wynik), nauczony na całym train, uzyskał na teście ROC AUC = 
 F1 = \TestFone{} i~balanced accuracy = \TestBacc{}. Model losowy uzyskał ROC AUC \DummyAuc{}
 i~F1 \DummyFone{}.
 
-\textbf{Plan na etap 2:} strojenie regularyzacji i~wybór cech, modele nieliniowe
-(las losowy, gradient boosting), cechy opisujące dopasowanie pary oraz dobór progu
-decyzji.
+\input{etap2_sekcje.tex}
 
 \FloatBarrier
 \bibliographystyle{plain}
