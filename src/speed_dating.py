@@ -367,7 +367,7 @@ MODEL_DESCRIPTION = {
 }
 
 MACRO_NAME = {"LR (baseline)": "Base", "LR ElasticNet": "Enet", "RF": "Rf", "ExtraTrees": "Et", "HGB": "Hgb",
-              "SVM": "Svm", "kNN": "Knn", "MLP": "Mlp", "Dummy": "Dummy"}
+              "SVM": "Svm", "kNN": "Knn", "MLP": "Mlp", "Dummy": "Rand"}
 
 
 class GroupEnsemble(BaseEstimator, ClassifierMixin):
