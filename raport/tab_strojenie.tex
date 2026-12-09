@@ -1,0 +1,18 @@
+\begin{table*}[t]
+\centering
+\caption{Strojenie lasu losowego: CV -- 10 podziałów części strojenia (13 fal), holdout -- 3 fale niewidziane przy strojeniu. Liczba ocen -- liczba sprawdzonych konfiguracji (każda = 10 modeli).}
+\label{tab:strojenie}
+\small
+\begin{tabular}{@{}lccccrrr@{}}
+\toprule
+Metoda & CV ROC AUC & CV P@10\% & holdout ROC AUC & holdout P@10\% & cechy & oceny & czas [s]\\
+\midrule
+przed strojeniem & 0{,}579 $\pm$ 0{,}052 & 0{,}224 & 0{,}551 & 0{,}272 & 123 & 1 & 3\\
+grid search & 0{,}586 $\pm$ 0{,}055 & 0{,}206 & 0{,}575 & 0{,}301 & 123 & 16 & 43\\
+Optuna & 0{,}597 $\pm$ 0{,}056 & 0{,}254 & 0{,}558 & 0{,}311 & 123 & 60 & 222\\
+algorytm genetyczny & 0{,}630 $\pm$ 0{,}053 & 0{,}253 & 0{,}584 & 0{,}282 & 88 & 332 & 927\\
+LR (baseline) + selekcja (korelacje, k=45) & 0{,}544 $\pm$ 0{,}056 & 0{,}184 & 0{,}556 & 0{,}184 & 45 & 1 & 1\\
+zespół: głosowanie soft & 0{,}584 $\pm$ 0{,}045 & 0{,}261 & 0{,}595 & 0{,}233 & 123 & 1 & 5\\
+\bottomrule
+\end{tabular}
+\end{table*}

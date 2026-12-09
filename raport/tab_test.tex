@@ -1,0 +1,19 @@
+\begin{table}[H]
+\centering
+\caption{Zbiór testowy (888 spotkań, 5 fal) -- jedna ocena zamrożonych wariantów. ,,Train'' -- ROC AUC na danych uczących.}
+\label{tab:test}
+\footnotesize
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Model & ROC AUC & AP & P@10\% & F1 (0,5) & train\\
+\midrule
+LR (baseline) & 0{,}571 & 0{,}202 & 0{,}225 & 0{,}289 & 0{,}784\\
+RF bez strojenia & 0{,}598 & 0{,}236 & 0{,}292 & 0{,}108 & 0{,}990\\
+RF po strojeniu (algorytm genetyczny) & 0{,}622 & 0{,}254 & 0{,}337 & 0{,}079 & 0{,}991\\
+LR (baseline) + selekcja (korelacje, k=45) & 0{,}592 & 0{,}223 & 0{,}270 & 0{,}295 & 0{,}715\\
+zespół: głosowanie soft & 0{,}597 & 0{,}229 & 0{,}225 & 0{,}246 & 0{,}951\\
+ZAMROŻONY: RF – algorytm genetyczny & 0{,}622 & 0{,}254 & 0{,}337 & 0{,}079 & 0{,}991\\
+\bottomrule
+\end{tabular}
+\end{table}
