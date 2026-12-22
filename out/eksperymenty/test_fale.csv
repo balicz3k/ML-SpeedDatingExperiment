@@ -1,0 +1,11 @@
+model,fala,pary,matche,AUC,globalnie,lokalnie,trafienia
+LR (baseline),1,100,31,0.5731650303880318,31,10,2
+LR (baseline),2,304,31,0.6003781165071489,35,30,6
+LR (baseline),9,400,62,0.5413246802824967,18,40,8
+LR (baseline),16,48,12,0.47453703703703703,3,5,1
+LR (baseline),18,36,3,0.3636363636363636,2,4,0
+LR (baseline) + ExtraTrees (45),1,100,31,0.5843852267414679,34,10,2
+LR (baseline) + ExtraTrees (45),2,304,31,0.6218834928512348,27,30,6
+LR (baseline) + ExtraTrees (45),9,400,62,0.5210918114143921,18,40,10
+LR (baseline) + ExtraTrees (45),16,48,12,0.3032407407407407,8,5,0
+LR (baseline) + ExtraTrees (45),18,36,3,0.1616161616161616,2,4,0

@@ -1,19 +1,19 @@
-\begin{table}[H]
-\centering
-\caption{Zbiór testowy (888 spotkań, 5 fal) -- jedna ocena zamrożonych wariantów. ,,Train'' -- ROC AUC na danych uczących.}
-\label{tab:test}
-\footnotesize
-\setlength{\tabcolsep}{2.5pt}
-\begin{tabular}{@{}lccccc@{}}
+\begin{table*}[t]
+\centering\small
+\caption{Wyniki na teście. Pogrubienie oznacza wybór sprzed testu. Ostatnie dwie kolumny dotyczą progu 0,5.}
+\begin{tabular}{@{}lrrrrrrr@{}}
 \toprule
-Model & ROC AUC & AP & P@10\% & F1 (0,5) & train\\
+Wariant & AUC train & AUC test & AP & P@10\% & P@20\% & F1 & Bal. acc.\\
 \midrule
-LR (baseline) & 0{,}571 & 0{,}202 & 0{,}225 & 0{,}289 & 0{,}784\\
-RF bez strojenia & 0{,}598 & 0{,}236 & 0{,}292 & 0{,}108 & 0{,}990\\
-RF po strojeniu (algorytm genetyczny) & 0{,}622 & 0{,}254 & 0{,}337 & 0{,}079 & 0{,}991\\
-LR (baseline) + selekcja (korelacje, k=45) & 0{,}592 & 0{,}223 & 0{,}270 & 0{,}295 & 0{,}715\\
-zespół: głosowanie soft & 0{,}597 & 0{,}229 & 0{,}225 & 0{,}246 & 0{,}951\\
-ZAMROŻONY: RF – algorytm genetyczny & 0{,}622 & 0{,}254 & 0{,}337 & 0{,}079 & 0{,}991\\
+LR (baseline) & 0{,}784 & 0{,}575 & 0{,}206 & 0{,}213 & 0{,}230 & 0{,}296 & 0{,}572\\
+RF & 0{,}989 & 0{,}592 & 0{,}223 & 0{,}292 & 0{,}225 & 0{,}161 & 0{,}536\\
+LR 22 & 0{,}646 & 0{,}628 & 0{,}233 & 0{,}281 & 0{,}258 & 0{,}000 & 0{,}499\\
+Grid & 0{,}934 & 0{,}593 & 0{,}220 & 0{,}258 & 0{,}230 & 0{,}250 & 0{,}555\\
+Optuna & 0{,}914 & 0{,}600 & 0{,}222 & 0{,}281 & 0{,}253 & 0{,}208 & 0{,}539\\
+GA bez maski & 0{,}963 & 0{,}606 & 0{,}245 & 0{,}292 & 0{,}270 & 0{,}291 & 0{,}581\\
+GA z maską & 0{,}831 & 0{,}581 & 0{,}215 & 0{,}292 & 0{,}230 & 0{,}269 & 0{,}554\\
+\textbf{LR (baseline) + ExtraTrees (45)} & 0{,}701 & 0{,}571 & 0{,}205 & 0{,}247 & 0{,}230 & 0{,}283 & 0{,}562\\
+głosowanie soft & 0{,}951 & 0{,}597 & 0{,}222 & 0{,}270 & 0{,}253 & 0{,}290 & 0{,}571\\
 \bottomrule
 \end{tabular}
-\end{table}
+\end{table*}
