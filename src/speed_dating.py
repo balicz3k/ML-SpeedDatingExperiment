@@ -1,9 +1,4 @@
-"""Wspólne funkcje projektu Speed Dating (notatniki 4–6).
-
-Dane, selekcja cech i potok przetwarzania z etapu 1, walidacja grupowa po falach,
-metryki oraz zapis śledzenia eksperymentów. Funkcje są przeniesione z notatnika 4
-bez zmiany działania – notatnik 4 daje po tej zmianie te same liczby.
-"""
+"""Jedna definicja pary, podziałów, przetwarzania i metryk dla wszystkich modeli."""
 from dataclasses import dataclass, field
 from pathlib import Path
 import csv
@@ -27,12 +22,12 @@ from sklearn.svm import SVC
 from sklearn.neighbors import KNeighborsClassifier
 from sklearn.neural_network import MLPClassifier
 from sklearn.dummy import DummyClassifier
-from sklearn.model_selection import GroupShuffleSplit, GroupKFold
+from sklearn.model_selection import GroupKFold
 from sklearn.metrics import (roc_auc_score, average_precision_score, balanced_accuracy_score,
                              f1_score, accuracy_score)
 
 SEED = 42
-SEEDS = list(range(42, 52))          # 10 podziałów walidacyjnych (jak w etapie 1)
+SEEDS = list(range(42, 52))          # losowość modelu na ustalonym podziale
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "data"
 OUT = ROOT / "out"
@@ -44,6 +39,10 @@ NOMINAL_BASE = ["race", "goal", "field_cd", "career_c", "condtn"]
 SKEWED_BASE = ["income", "tuition", "mn_sat"]
 POINT_BLOCKS = ["1_1", "2_1", "4_1"]
 TRAITS = ["attr", "sinc", "intel", "fun", "amb", "shar"]
+# Zamrożona lista wyłączeń z etapu 1. Nie liczymy jej od nowa na walidacji.
+SPARSE_COLUMNS = ["expnum_woman", "expnum_man", "mn_sat_man", "income_man"]
+HOLDOUT_WAVES = (4, 14, 15)
+TEST_WAVES = (1, 2, 9, 16, 18)
 
 
 # ---------------------------------------------------------------- dane i cechy (etap 1)
@@ -60,18 +59,24 @@ def prepare_features(frame):
     data["age_diff"] = data["age_man"] - data["age_woman"]
     data["same_field"] = (data["field_cd_woman"] == data["field_cd_man"]).astype(float)
     data.loc[data[["field_cd_woman", "field_cd_man"]].isna().any(axis=1), "same_field"] = np.nan
-    return data
+    # W pliku źródłowym brak odpowiedzi zapisano także jako „różne pochodzenie”.
+    unknown = data[["race_woman", "race_man"]].isna().any(axis=1)
+    data.loc[unknown, ["samerace_woman", "samerace_man"]] = np.nan
+    return data.sort_index(axis=1)
 
 
 def find_duplicated_columns(frame):
-    """Kolumny identyczne z wcześniejszą (np. age_o_woman == age_man) – wyznaczane na train."""
-    duplicated = []
-    columns = list(frame.columns)
-    for i, left in enumerate(columns):
-        for right in columns[i + 1:]:
-            if right not in duplicated and frame[left].equals(frame[right]):
-                duplicated.append(right)
-    return duplicated
+    """Zachowaj własny profil osoby, niezależnie od kolejności kolumn w CSV."""
+    copies = {f"{name}_man": f"{name}_woman" for name in ("condtn", "int_corr", "samerace")}
+    for person, partner in [("woman", "man"), ("man", "woman")]:
+        for name in ("age", "race"):
+            copies[f"{name}_o_{person}"] = f"{name}_{partner}"
+        for abbreviation, trait in zip(("att", "sin", "int", "fun", "amb", "sha"), TRAITS):
+            copies[f"pf_o_{abbreviation}_{person}"] = f"{trait}1_1_{partner}"
+    for copy, original in copies.items():
+        if not frame[copy].equals(frame[original]):
+            raise ValueError(f"Niezgodne dane partnera: {copy} oraz {original}")
+    return list(copies)
 
 
 def normalise_point_blocks(frame):
@@ -124,23 +129,44 @@ class Dataset:
     too_sparse: list = field(default_factory=list)
 
 
-def load_data(data_dir=DATA, sparse_limit=0.6):
-    """Wczytanie podziału z notatnika 3 i przygotowanie cech dokładnie jak w etapie 1."""
+def load_data(data_dir=DATA):
+    """Przygotowanie bez dopasowywania czegokolwiek na walidacji lub teście."""
     train = pd.read_csv(Path(data_dir) / "meetings_train.csv")
     test = pd.read_csv(Path(data_dir) / "meetings_test.csv")
+    if set(test.wave_woman) != set(TEST_WAVES) or set(train.wave_woman) & set(TEST_WAVES):
+        raise ValueError("Podział fal inny niż w notatniku 3.")
+    people = ["iid_woman", "iid_man"]
+    if set(train[people].values.flat) & set(test[people].values.flat):
+        raise ValueError("Wspólny uczestnik zbioru uczącego i testu.")
+    for part in (train, test):
+        if part.duplicated(people).any() or not part.wave_man.equals(part.wave_woman):
+            raise ValueError("Powtórzona para lub sprzeczne numery fal.")
+        if not part.outcome.isin([1, 2, 3, 4]).all():
+            raise ValueError("Nieznana para decyzji.")
     y_train = (train["outcome"] == 1).astype(int)
     y_test = (test["outcome"] == 1).astype(int)
 
     X_train = prepare_features(train)
     X_test = prepare_features(test)
     duplicated = find_duplicated_columns(X_train)
+    find_duplicated_columns(X_test)
     X_train, X_test = X_train.drop(columns=duplicated), X_test.drop(columns=duplicated)
     X_train, X_test = normalise_point_blocks(X_train), normalise_point_blocks(X_test)
-    missing_share = X_train.isna().mean()
-    too_sparse = missing_share[missing_share > sparse_limit].sort_values(ascending=False).index.tolist()
+    too_sparse = SPARSE_COLUMNS.copy()
     X_train, X_test = X_train.drop(columns=too_sparse), X_test.drop(columns=too_sparse)
     return Dataset(train, test, X_train, X_test, y_train, y_test, train["wave_woman"], test["wave_woman"],
                    ColumnGroups.from_frame(X_train), duplicated, too_sparse)
+
+
+def development_data(data):
+    """13 fal do eksperymentów; pola *_test w tym widoku zawierają wyłącznie holdout."""
+    hold = data.groups_train.isin(HOLDOUT_WAVES)
+
+    def parts(frame):
+        return frame.loc[~hold].reset_index(drop=True), frame.loc[hold].reset_index(drop=True)
+
+    return Dataset(*parts(data.train), *parts(data.X_train), *parts(data.y_train),
+                   *parts(data.groups_train), data.columns, data.duplicated, data.too_sparse)
 
 
 # ---------------------------------------------------------------- potok przetwarzania (etap 1)
@@ -218,19 +244,19 @@ METRICS = ["ROC AUC", "AP", "P@10%", "P@20%", "F1 (match)", "balanced acc", "acc
 
 
 # ---------------------------------------------------------------- walidacja grupowa
-def group_splits(X, y, groups, n_splits=len(SEEDS), test_size=0.2, seed=SEED):
-    """Ten sam protokół co w etapie 1: 80% fal – dopasowanie, 20% fal – walidacja."""
-    return list(GroupShuffleSplit(n_splits=n_splits, test_size=test_size, random_state=seed)
-                .split(X, y, groups))
+def group_splits(X, y, groups, n_splits=5, repeats=2, seed=SEED):
+    """W każdym powtórzeniu każda fala jest dokładnie raz w walidacji."""
+    splits = []
+    for repeat in range(repeats):
+        splitter = GroupKFold(n_splits=n_splits, shuffle=True, random_state=seed + repeat)
+        splits.extend(splitter.split(X, y, groups))
+    return splits
 
 
-def holdout_split(X, y, groups, n_waves=3, seed=SEED):
-    """Osobny holdout do sprawdzenia strojenia: kilka całych fal z train, poza foldami CV."""
-    waves = np.sort(pd.unique(groups))
-    rng = np.random.default_rng(seed)
-    hold_waves = np.sort(rng.choice(waves, size=n_waves, replace=False))
-    mask = np.isin(np.asarray(groups), hold_waves)
-    return np.flatnonzero(~mask), np.flatnonzero(mask), hold_waves.tolist()
+def holdout_split(X, y, groups):
+    """Indeksy historycznie ustalonych fal kontrolnych w pełnym train."""
+    mask = np.isin(np.asarray(groups), HOLDOUT_WAVES)
+    return np.flatnonzero(~mask), np.flatnonzero(mask), list(HOLDOUT_WAVES)
 
 
 def predict_score(model, X):
@@ -336,19 +362,17 @@ def model_zoo(seed=SEED):
         "LR (baseline)": lambda: baseline_model(seed),
         "LR ElasticNet": lambda: LogisticRegression(C=0.1, l1_ratio=0.5, solver="saga", class_weight="balanced",
                                                     max_iter=5000, random_state=seed),
-        "RF": lambda: RandomForestClassifier(n_estimators=500, min_samples_leaf=10, max_features="sqrt",
+        "RF": lambda: RandomForestClassifier(n_estimators=150, min_samples_leaf=10, max_features="sqrt",
                                              class_weight="balanced_subsample", n_jobs=1, random_state=seed),
-        "ExtraTrees": lambda: ExtraTreesClassifier(n_estimators=500, min_samples_leaf=10, max_features="sqrt",
+        "ExtraTrees": lambda: ExtraTreesClassifier(n_estimators=150, min_samples_leaf=10, max_features="sqrt",
                                                    class_weight="balanced_subsample", n_jobs=1, random_state=seed),
         "HGB": lambda: HistGradientBoostingClassifier(learning_rate=0.05, max_iter=200, max_depth=3,
                                                       min_samples_leaf=40, l2_regularization=1.0,
                                                       class_weight="balanced", random_state=seed),
-        # prawdopodobieństwo z kalibracji Platta; (CalibratedClassifierCV z ensemble=False w części podziałów
-        # odwracał ranking – ujemne nachylenie sigmoidy – dlatego zostaje SVC(probability=True))
-        "SVM": lambda: SVC(C=1.0, kernel="rbf", gamma="scale", class_weight="balanced", probability=True,
-                           random_state=seed),
+        "SVM": lambda: RankingSVC(C=1.0, kernel="rbf", gamma="scale", class_weight="balanced",
+                                  random_state=seed),
         "kNN": lambda: KNeighborsClassifier(n_neighbors=50),
-        "MLP": lambda: MLPClassifier(hidden_layer_sizes=(32,), alpha=1.0, max_iter=500, early_stopping=True,
+        "MLP": lambda: MLPClassifier(hidden_layer_sizes=(32,), alpha=1.0, max_iter=500, early_stopping=False,
                                      random_state=seed),
         "Dummy": lambda: DummyClassifier(strategy="stratified", random_state=seed),
     }
@@ -357,8 +381,8 @@ def model_zoo(seed=SEED):
 MODEL_DESCRIPTION = {
     "LR (baseline)": "regresja logistyczna, $C=1$ (etap 1)",
     "LR ElasticNet": "regresja logistyczna L1+L2, $C=0{,}1$",
-    "RF": "las losowy, 500 drzew, liść $\\geq 10$",
-    "ExtraTrees": "ExtraTrees, 500 drzew, liść $\\geq 10$",
+    "RF": "las losowy, 150 drzew, liść $\\geq 10$",
+    "ExtraTrees": "ExtraTrees, 150 drzew, liść $\\geq 10$",
     "HGB": "gradient boosting (HGB), głęb. 3, 200 drzew",
     "SVM": "SVM z jądrem RBF, $C=1$",
     "kNN": "$k$ najbliższych sąsiadów, $k=50$",
@@ -370,7 +394,16 @@ MACRO_NAME = {"LR (baseline)": "Base", "LR ElasticNet": "Enet", "RF": "Rf", "Ext
               "SVM": "Svm", "kNN": "Knn", "MLP": "Mlp", "Dummy": "Rand"}
 
 
-class GroupEnsemble(BaseEstimator, ClassifierMixin):
+class RankingSVC(SVC):
+    """Stała sigmoida zachowuje ranking SVM. Wynik nie jest kalibrowanym prawdopodobieństwem."""
+
+    def predict_proba(self, X):
+        from scipy.special import expit
+        score = expit(self.decision_function(X))
+        return np.column_stack((1 - score, score))
+
+
+class GroupEnsemble(ClassifierMixin, BaseEstimator):
     """Zespół z wewnętrzną walidacją grupową (po falach).
 
     method="stacking": meta-model (regresja logistyczna) uczy się na przewidywaniach składników
@@ -463,9 +496,9 @@ def ensemble_zoo(columns, components, imputer="mediana", seed=SEED):
         "głosowanie hard": lambda: GroupEnsemble(parts(), method="hard"),
         "głosowanie soft": lambda: VotingClassifier(parts(), voting="soft"),
         "stacking": lambda: GroupEnsemble(parts(), method="stacking"),
-        "bagging LR ElasticNet": lambda: pipe(BaggingClassifier(zoo["LR ElasticNet"](), n_estimators=25,
+        "bagging LR ElasticNet": lambda: pipe(BaggingClassifier(zoo["LR ElasticNet"](), n_estimators=10,
                                                                 max_samples=0.8, random_state=seed, n_jobs=1)),
-        "bagging HGB": lambda: pipe(BaggingClassifier(zoo["HGB"](), n_estimators=25, max_samples=0.8,
+        "bagging HGB": lambda: pipe(BaggingClassifier(zoo["HGB"](), n_estimators=10, max_samples=0.8,
                                                       random_state=seed, n_jobs=1)),
     }
 
@@ -482,3 +515,42 @@ def make_selector(method, k, seed=SEED):
         return SelectFromModel(ExtraTreesClassifier(n_estimators=300, min_samples_leaf=5, class_weight="balanced",
                                                     n_jobs=1, random_state=seed), max_features=k, threshold=-np.inf)
     raise ValueError(method)
+
+
+def short_features(X):
+    """22 cechy pary. Nie zakładamy, że znamy już kolejność rozmów."""
+    result = X[["int_corr_woman", "same_field", "age_diff"]].copy()
+    result["absolute_age_diff"] = X.age_diff.abs()
+    for person in ("woman", "man"):
+        for name in ("round", "age", "date", "go_out", "exphappy", "attr3_1", "fun3_1", "attr1_1", "shar1_1"):
+            column = f"{name}_{person}"
+            result[column] = X[column]
+    return result
+
+
+def short_model():
+    return Pipeline([
+        ("profil", FunctionTransformer(short_features)),
+        ("mediana", SimpleImputer(strategy="median")),
+        ("skala", StandardScaler()),
+        ("model", LogisticRegression(C=0.01, max_iter=2000)),
+    ])
+
+
+def cat_input(X):
+    """CatBoost obsługuje NaN w liczbach. Brak kategorii oznaczamy osobnym napisem."""
+    result = X.copy()
+    for name in ColumnGroups.from_frame(X).nominal:
+        result[name] = X[name].astype("string").fillna("brak").astype(str)
+    return result
+
+
+def cat_model(task_type="CPU"):
+    from catboost import CatBoostClassifier
+    categories = ["condtn_woman"]
+    for person in ("woman", "man"):
+        categories.extend(f"{base}_{person}" for base in ("race", "field_cd", "goal", "career_c"))
+    model = CatBoostClassifier(iterations=120, depth=4, learning_rate=0.04, l2_leaf_reg=8,
+                               cat_features=categories, random_seed=SEED, thread_count=1,
+                               task_type=task_type, verbose=False, allow_writing_files=False)
+    return Pipeline([("kategorie", FunctionTransformer(cat_input)), ("model", model)])
