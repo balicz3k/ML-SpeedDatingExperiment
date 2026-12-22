@@ -70,6 +70,7 @@ Liczby poniżej są przepisane z tych plików (stan na 22.12.2026) – w razie w
 * Etap 1: regresja z medianą ma na 13 falach ROC AUC **0,542 ± 0,027**, model losowy **0,496**.
   KNN ma wyższą średnią (0,558), ale medianę zostawiam jako prosty punkt odniesienia.
 * Krzywa uczenia: przy 10% spotkań walidacja 0,559, przy 100% 0,542. Więcej spotkań tych samych osób nie poprawiło rankingu.
+* **Dokładanie całych fal** (2 → 10) daje więcej: baseline 0,513 → 0,542, LR 22 0,539 → 0,600. Nowa fala to nowi ludzie.
 * Test baseline jest liczony dopiero w notatniku 6: ROC AUC **0,575**.
 
 ---
@@ -90,7 +91,9 @@ Liczby poniżej są przepisane z tych plików (stan na 22.12.2026) – w razie w
 | CatBoost | 120 iteracji, CPU | 0,538 ± 0,065 | 0,880 |
 | Dummy | losuje z częstością klas | 0,496 ± 0,028 | 0,505 |
 
-* **Najwyższe CV ma LR 22.** Różnica do baseline wynosi średnio +0,062 i występuje w 8/10 podziałów. Odchylenie LR 22 to 0,061, więc przewaga nie jest pewna.
+* **Najwyższe CV ma LR 22.** Różnica do baseline wynosi średnio +0,062 i występuje w 8/10 podziałów. Przedział 95% z poprawką Nadeau–Bengio: od −0,038 do 0,163, więc przewaga nie jest pewna.
+* **Skąd 22 cechy?** Projekt nie zapisuje, jak je wybrano. Lista pojawiła się w kodzie 22.12, a pierwsza ocena na teście była 9.12. Jej wynik na teście (0,628) nie jest niezależnym dowodem.
+* **Baseline ma za słabą karę:** na pełnych 123 cechach C=1 daje 0,542, C=0,1 0,557, C=0,01 0,583, C=0,001 0,599. Duża część przewagi LR 22 to skutek ograniczenia swobody modelu.
 * **Przeuczenie:** las ma AUC 0,983 na części uczącej i 0,564 na walidacji. LR 22 ma 0,665 i 0,604.
 * **F1 przy progu 0,5** dla LR 22 wynosi 0, bo jej wyniki rzadko przekraczają 0,5. Porównuję ranking.
 * **Ziarna:** największe odchylenie średniego AUC między ziarnami ma MLP (0,012).
@@ -132,7 +135,9 @@ Wykresy `out/e2_zgodnosc_bledow.png`, `out/e2_bledy_w_grupach.png`, tabela `rapo
 
 * **Przewidywania spoza foldu (OOF)** – każde spotkanie przewiduje model, który go nie widział. Są 2 powtórzenia po 5 foldów.
 * Moje liczby: średnia **Q = 0,92**, korelacja Spearmana **0,53**, kappa **0,27**; na **8,4%** spotkań mylą się wszystkie porównane modele.
-* Wniosek: modele często mylą się razem, więc zespół ma mało niezależnych poprawek.
+* **Punkt odniesienia:** losowe, niezależne listy top 10% dałyby Q ≈ 0,84, kappę ≈ 0 i ok. 5,6% spotkań z błędem wszystkich naraz.
+  Jest 226 miejsc na 360 matchy, więc każdy model musi pominąć co najmniej 134 matche. To zawyża Q.
+* Wniosek: Q prawie nic tu nie mówi. Kappa 0,27 oznacza listy podobne bardziej niż losowo, ale dalekie od identycznych.
 * **Grupy:** fala 6 ma 25 par, więc nie ma AUC. W pozostałych 12 falach AUC LR 22 wynosi od **0,416 do 0,749**. W 3 falach jest poniżej 0,5.
   - Pary tej samej rasy: baseline 0,502, LR 22 0,579. Pary różnej rasy: 0,582 i 0,594.
   - Fala 20: baseline 0,724, LR 22 0,416.
@@ -153,7 +158,8 @@ Wykresy `out/e2_zgodnosc_bledow.png`, `out/e2_bledy_w_grupach.png`, tabela `rapo
 * **Las:** najlepszy wariant selekcji ma 0,578 przy 45 cechach. Pełny las ma 0,564.
 * 29 kolumn wybieranych w co najmniej 8 z 10 podziałów, m.in. `age_woman`, `same_field`, `date_man`, `samerace_woman`.
 * Ważność permutacyjna lasu: największy średni spadek ma `race_man`, około 0,009. Przedziały są szerokie, więc żadna cecha sama nie rozstrzyga.
-* Liczbę 45 cech wybrano na tych samych 13 falach, na których liczono CV. Holdout i test tego wyboru nie poprawiały.
+* Liczbę 45 cech wybrano na tych samych 13 falach, na których liczono CV, więc 0,608 jest zawyżone.
+  **Zagnieżdżona CV** (wybór w środku każdego foldu) daje **0,579** (0,575–0,589 dla pięciu ziaren), blisko holdoutu 0,578 i testu 0,571.
 
 ---
 
@@ -164,7 +170,7 @@ Wykresy `out/e2_zgodnosc_bledow.png`, `out/e2_bledy_w_grupach.png`, tabela `rapo
  hard:     [LR] tak  [RF] nie  [HGB] tak  [SVM] nie   → wynik = 2/4 głosów
  soft:     (p_LR + p_RF + p_HGB + p_SVM) / 4
  stacking: składniki → przewidywania z wewnętrznych foldów (po falach) → meta-LR uczy się „komu ufać”
- bagging:  10 kopii modelu, każda na losowych 80% wierszy → średnia
+ bagging:  10 kopii modelu, każda na próbie 80% wierszy losowanej ze zwracaniem → średnia
 ```
 
 | Zespół | ROC AUC | komentarz |
@@ -187,7 +193,7 @@ Stroję **las losowy**, nawet jeśli w porównaniu wygrał inny model. Parametry
 Imputacja zostaje medianą. Ocena = średni ROC AUC w 10 podziałach na 13 falach.
 
 ```
- GRID:   sprawdź wszystkie kombinacje siatki 4 × 4 (leaf × max_features) = 16 konfiguracji, 43 s
+ GRID:   sprawdź wszystkie kombinacje siatki 4 × 4 (leaf × max_features) = 16 konfiguracji, 11,7 s
  OPTUNA: próba → wynik → model TPE szacuje, gdzie są dobre obszary → następna próba (60 prób × 3 ziarna)
  GA:
    pokolenie 0: 12 osobników, w tym las domyślny
@@ -220,13 +226,13 @@ Imputacja zostaje medianą. Ocena = średni ROC AUC w 10 podziałach na 13 falac
 
 ```
  out/eksperymenty/
- ├─ porownanie_modeli.csv      9 modeli + 5 ziaren
+ ├─ porownanie_modeli.csv      11 modeli + powtórzenia ziaren
  ├─ selekcja_cech.csv          model × metoda × k
  ├─ zespoly.csv
  ├─ grid.csv / optuna.csv / ga_rf.csv / ga.csv   każda konfiguracja (GA: pokolenie, maska cech)
- out/przebiegi/etap2_v2/          ten sam przebieg strojenia, z którego czyta notatnik 6
  ├─ strojenie_podsumowanie.csv       zwycięzcy: CV i holdout
- └─ test_koncowy.csv                 jednorazowy test
+ └─ test_koncowy.csv                 ocena zamrożonych wariantów na teście
+ out/przebiegi/etap2_v2/          ten sam przebieg strojenia, z którego czyta notatnik 6
  wiersz = kiedy | co (parametry, maska) | wynik (średnia, std w foldach) | czas
 ```
 
@@ -248,8 +254,11 @@ Kandydat: **LR + ExtraTrees 45** (CV 0,608, holdout 0,578 ≥ 0,572). Zostaje te
 | GA bez maski | 0,606 | 0,245 | 0,292 |
 
 * Przedział AUC wybranego wariantu: 0,472–0,654. Różnica do baseline: od −0,073 do 0,027, czyli obejmuje zero.
+  Bootstrap losuje tylko 5 fal, więc sam przedział jest mało dokładny.
+* **Wewnątrz fal** średnie AUC wynosi tylko **0,438** (fala 16: 0,303, fala 18: 0,162; mają 48 i 36 par). Przydatności na pojedynczym wydarzeniu nie wykazałem.
 * Na teście najwyższe AUC ma LR 22. Wyboru nie zmieniam po teście.
 * Próg 0,5 wskazuje 355 par i trafia 70 matchy. Próg z CV (0,405) wskazuje 509 par i trafia 89.
+  Dla baseline'u próg z maksymalnego F1 to 0,048: wskazuje 856 z 888 par, więc ta reguła nie pasuje do ograniczonej liczby miejsc.
 * Wspólne top 10%: 22 trafienia na 89 par. Osobno na falach: 18 trafień.
 * **Wniosek:** z ankiet sprzed spotkania sympatię pary da się przewidzieć tylko słabo.
 
@@ -258,14 +267,14 @@ Kandydat: **LR + ExtraTrees 45** (CV 0,608, holdout 0,578 ≥ 0,572). Zostaje te
 ## 12. 20 pytań prowadzącego – krótkie odpowiedzi
 
 1. **Dlaczego jednostką jest spotkanie, a nie osoba?** Match to cecha pary – powstaje, gdy obie osoby powiedzą „tak”. Łączę wiersz K i M w jeden (4184 spotkania).
-2. **Dlaczego podział po falach?** Ta sama osoba ma 10–22 rozmowy w jednej fali; losowy podział wierszy dałby te same osoby w train i test → przeciek i zawyżony wynik.
+2. **Dlaczego podział po falach?** Ta sama osoba ma 5–22 rozmowy w jednej fali; losowy podział wierszy dałby te same osoby w train i test → przeciek i zawyżony wynik.
 3. **Czym jest przeciek i jak go unikasz?** Informacja z walidacji/testu trafia do uczenia. Podział po falach, cechy tylko sprzed rozmowy, wszystkie uczone kroki w `Pipeline`, test użyty raz.
 4. **Dlaczego ROC AUC, a nie accuracy?** Klasa match ma ~16%; model „zawsze nie” ma accuracy 0,843. ROC AUC ocenia ranking niezależnie od progu.
 5. **Co to precision@10% i co wyszło?** Udział matchy wśród 10% najwyżej ocenionych par. W CV prowadzi LR 22 (0,278). Na teście wybrany wariant ma 0,247, baseline 0,213.
-6. **Który model jest najlepszy w CV i o ile?** LR 22: 0,604 ± 0,061 wobec baseline 0,542 ± 0,027. W tych samych podziałach +0,062, lepszy w 8/10. Potem selekcja daje 0,608.
+6. **Który model jest najlepszy w CV i o ile?** LR 22: 0,604 ± 0,061 wobec baseline 0,542 ± 0,027. W tych samych podziałach +0,062, lepszy w 8/10. Potem selekcja daje 0,608. Uwaga: baseline z C=0,001 ma 0,599, więc przewaga to głównie skutek silniejszej kary.
 7. **Czemu LR 22 ma F1 równe 0?** Jej wyniki rzadko przekraczają 0,5. Ranking może być dobry, a próg 0,5 nic nie wskazuje.
 8. **Czy wynik zależy od ziarna?** Największe odchylenie między ziarnami ma MLP (0,012). Więcej zmienia podział fal.
-9. **Czy modele popełniają te same błędy?** Często tak: średnia Q = 0,92, kappa 0,27, na 8,4% spotkań mylą się wszystkie porównane modele.
+9. **Czy modele popełniają te same błędy?** Częściowo. Q = 0,92 wygląda na dużo, ale losowe listy dałyby 0,84, bo limit miejsc wymusza wspólne pominięcia. Kappa 0,27 (losowo 0) pokazuje umiarkowane podobieństwo list.
 10. **W jakich grupach model jest słabszy?** Między falami AUC LR 22 wynosi 0,416–0,749. Na fali 20 baseline ma 0,724, a LR 22 0,416.
 11. **Jak robisz selekcję cech bez przecieku?** Selekcja jest krokiem `Pipeline` i w każdym podziale wybiera cechy tylko na części uczącej.
 12. **Co dała selekcja?** Regresji: 0,542 → 0,608 przy 45 cechach z ExtraTrees. Lasowi mniej: najlepszy wariant 0,578.
@@ -273,7 +282,7 @@ Kandydat: **LR + ExtraTrees 45** (CV 0,608, holdout 0,578 ≥ 0,572). Zostaje te
 14. **Który zespół najlepszy i czy warto?** Głosowanie miękkie 0,575. Jest słabsze od LR 22. W top 10% na falę trafia więcej matchy niż las.
 15. **Czym różni się grid search od Optuny?** Grid sprawdza 16 punktów siatki. Optuna wybiera kolejne próby na podstawie poprzednich wyników, 60 ocen na ziarno.
 16. **Jak działa twój algorytm genetyczny?** Chromosom = 5 parametrów i maska 123 cech. Fitness = średnie AUC w CV. Populacja 12, potem 6 pokoleń, turniej 3, elitaryzm 2, razem 60 ocen.
-17. **Po co holdout, skoro jest CV?** CV zwycięzcy może być zawyżone. Holdout tylko sprawdza kandydata względem lasu. Nie wybiera modelu z najwyższym holdoutem.
+17. **Po co holdout, skoro jest CV?** CV zwycięzcy jest zawyżone: 0,608 wobec 0,579 w zagnieżdżonej CV. Holdout tylko sprawdza kandydata względem lasu. Nie wybiera modelu z najwyższym holdoutem.
 18. **Jak wybrałeś model do testu?** Najwyższe CV: LR + ExtraTrees 45. Holdout 0,578 nie jest gorszy od lasu 0,572, więc ten wariant zostaje.
 19. **Jaki jest wynik końcowy?** Test: wybrany wariant 0,571, baseline 0,575. Przedział różnicy obejmuje zero. LR 22 ma na teście 0,628, ale nie został wybrany regułą.
 20. **Dlaczego wynik jest tak słaby i co dalej?** Sympatii konkretnej pary prawie nie da się przewidzieć z ankiet (Joel i in. 2017). Jest tylko 21 fal. Dalej: ranking osobno na fali i ostrożniejsza reguła, która nie wybiera wariantu przegrywającego później z prostszym modelem.
