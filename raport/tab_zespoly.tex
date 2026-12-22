@@ -1,6 +1,6 @@
 \begin{table}[H]
 \centering
-\caption{Składniki i zespoły (10 podziałów).}
+\caption{Modele odniesienia i zespoły. Najlepszy pojedynczy: LR 22. Czas uczenia na fold.}
 \label{tab:zespoly}
 \footnotesize
 \setlength{\tabcolsep}{3pt}
@@ -8,16 +8,17 @@
 \toprule
 Model & ROC AUC & P@10\% & Czas [s]\\
 \midrule
-LR ElasticNet & 0{,}610 $\pm$ 0{,}035 & 0{,}292 & 0{,}6\\
-RF & 0{,}611 $\pm$ 0{,}042 & 0{,}258 & 2{,}4\\
-HGB & 0{,}591 $\pm$ 0{,}041 & 0{,}265 & 0{,}7\\
-SVM & 0{,}595 $\pm$ 0{,}037 & 0{,}299 & 4{,}5\\
+LR ElasticNet & 0{,}569 $\pm$ 0{,}030 & 0{,}275 & 0{,}44\\
+RF & 0{,}564 $\pm$ 0{,}067 & 0{,}199 & 0{,}54\\
+HGB & 0{,}563 $\pm$ 0{,}050 & 0{,}209 & 0{,}43\\
+SVM & 0{,}569 $\pm$ 0{,}051 & 0{,}257 & 0{,}21\\
+LR 22 & 0{,}604 $\pm$ 0{,}061 & 0{,}278 & 0{,}01\\
 \midrule
-głosowanie hard & 0{,}587 $\pm$ 0{,}046 & 0{,}267 & 32{,}9\\
-głosowanie soft & 0{,}621 $\pm$ 0{,}040 & 0{,}284 & 7{,}4\\
-stacking & 0{,}587 $\pm$ 0{,}040 & 0{,}234 & 33{,}1\\
-bagging LR ElasticNet & 0{,}605 $\pm$ 0{,}034 & 0{,}275 & 419{,}7\\
-bagging HGB & 0{,}601 $\pm$ 0{,}042 & 0{,}278 & 15{,}6\\
+głosowanie hard & 0{,}556 $\pm$ 0{,}047 & 0{,}252 & 7{,}96\\
+głosowanie soft & 0{,}575 $\pm$ 0{,}046 & 0{,}249 & 1{,}47\\
+stacking & 0{,}556 $\pm$ 0{,}041 & 0{,}215 & 7{,}91\\
+bagging LR ElasticNet & 0{,}574 $\pm$ 0{,}033 & 0{,}249 & 119{,}04\\
+bagging HGB & 0{,}564 $\pm$ 0{,}070 & 0{,}206 & 3{,}62\\
 \bottomrule
 \end{tabular}
 \end{table}
