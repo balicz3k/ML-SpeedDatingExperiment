@@ -7,7 +7,7 @@ W CSV prawie zawsze są **liczby**, nie zdania. Liczba to odpowiedź na pytanie 
 Po przygotowaniu danych (`meetings.csv`) te same cechy mają końcówki `_woman` / `_man` (np. `age_woman`). Sens i zakres zostają takie same.
 
 Etykieta w surowym pliku: `dec` (0/1 — czy ta osoba chce kolejnego spotkania).  
-Etykieta po merge: `outcome` (1–4 — decyzje obu stron razem). Żadna z nich nie jest „cechą wejściową” do modelu.
+Etykieta po połączeniu wierszy pary: `outcome` (1–4 — decyzje obu stron razem). Żadna z nich nie jest „cechą wejściową” do modelu.
 
 ---
 
@@ -39,7 +39,7 @@ Cyfra w środku nazwy = **o czyje zdanie chodzi**:
 
 | blok | co jest w komórce | zakres w pliku | uwagi |
 | ---- | ----------------- | -------------- | ----- |
-| `1_1`, `2_1`, `4_1` | punkty przyznane danej cesze | zwykle 0–100; suma sześciu cech ≈ 100 | fale 6–9 były pytane 1–10, w pliku już przeliczone na ~100 |
+| `1_1`, `2_1`, `4_1` | punkty przyznane danej cesze | zwykle 0–100; suma sześciu cech ≈ 100 | w falach 6–9 pytano o oceny 1–10; bloki `1_1` i `2_1` są w pliku przeliczone na ok. 100 punktów, a `4_1` nie |
 | `3_1`, `5_1` | ocena na skali | 1–10 (w danych bywa od 2) | w samoocenie **nie ma** `shar3_1` / `shar5_1` |
 
 Przykład: `attr1_1 = 25` oznacza „z 100 punktów na cechy partnera dałam 25 na atrakcyjność”, a nie tekstową odpowiedź.
@@ -73,7 +73,7 @@ Przykład: `attr1_1 = 25` oznacza „z 100 punktów na cechy partnera dałam 25 
 | `pf_o_amb` | ambicja | j.w. |
 | `pf_o_sha` | wspólne zainteresowania | j.w. |
 
-`pf` = preference partnera z jego rejestracji (to samo co blok `1_1` u partnera).
+`pf` (ang. *preference*) = preferencje partnera podane przy rejestracji (to samo co blok `1_1` u partnera).
 
 ---
 
@@ -92,7 +92,7 @@ Przykład: `attr1_1 = 25` oznacza „z 100 punktów na cechy partnera dałam 25 
 | `imprace` | jak ważne, by partner był tej samej rasy | skala **0–10** (w danych bywa 0) |
 | `imprelig` | jak ważne, by partner był tego samego wyznania | skala **1–10** |
 | `from` | skąd pochodzi | **tekst** |
-| `zipcode` | kod pocztowy miejsca, w którym dorastała | tekst/liczba; to kod, nie wielkość do logu |
+| `zipcode` | kod pocztowy miejsca, w którym dorastała | tekst/liczba; to kod, a nie wartość liczbowa |
 | `income` | mediana dochodu gospodarstw w tym ZIP (nie pensja osoby) | ok. **8607–109031** USD |
 | `goal` | po co przyszła na speed dating | kod **1–6** |
 | `date` | jak często chodzi na randki | kod **1–7**; **to nie jest data kalendarzowa** |
@@ -198,4 +198,4 @@ Z tych ocen autorzy zbioru liczą `int_corr` dla każdej pary. Same oceny zostaj
 
 ## Czego tu nie ma (świadomie)
 
-Oceny z karty po rozmowie (`attr`, `like`, `dec` jako cecha, `match`…) oraz ankiety `_s` / `_2` / `_3` nie są na liście cech wejściowych: powstają wraz z decyzją albo później i wyciekają do etykiety.
+Oceny z karty po rozmowie (`attr`, `like`, `dec` jako cecha, `match`…) oraz ankiety `_s` / `_2` / `_3` nie są na liście cech wejściowych: powstają wraz z decyzją albo później, więc zdradzałyby modelowi etykietę.

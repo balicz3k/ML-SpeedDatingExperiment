@@ -43,16 +43,16 @@ Notatniki uruchamiaj po kolei (każdy korzysta z plików poprzedniego):
 | `9_organizator.ipynb` | przydział jednej rundy i prognoza po trzech rozmowach | `out/e3_historia.png`, `out/eksperymenty/e3_przydzial.csv` |
 | `demo_obrona.ipynb` | pokaz zapisanych wyników, bez treningu | – |
 
-Kontrole wniosków etapu 2 (siła regularyzacji, zagnieżdżona CV, krzywa uczenia po całych falach) liczy moduł
-`src/controls.py`, około 0,5 min. Zapisuje `out/eksperymenty/kontrola_*.csv`, `raport/wyniki_kontrole.tex`
+Kontrole wniosków etapu 2 (siła regularyzacji, zagnieżdżona CV, krzywa uczenia po całych falach, ziarna selektora) liczy moduł
+`src/controls.py`, około 1 min. Zapisuje `out/eksperymenty/kontrola_*.csv`, `raport/wyniki_kontrole.tex`
 i `raport/tab_regularyzacja.tex`:
 ```bash
 python -m src.controls
 ```
 
-Orientacyjny czas: notatnik 4 około 3 min, notatnik 5 około 8 min.
+Orientacyjny czas: notatnik 4 około 3 min, notatnik 5 około 8–11 min.
 Notatnik 6 czyta zapisane strojenie z `out/przebiegi/etap2_v2/` i bez ponownego strojenia trwa poniżej minuty.
-Pełne strojenie (`PRZELICZ = True`) trwało około 6 min. GPU nie jest potrzebne.
+Pełne strojenie (`PRZELICZ = True` i nowy `katalog`) trwało około 6 min. GPU nie jest potrzebne.
 
 Wspólny kod jest w pakiecie `src/`. [`src/speed_dating.py`](src/speed_dating.py) wczytuje dane
 i przygotowuje cechy z etapu 1, składa potok przetwarzania, walidację grupową po falach, metryki
@@ -64,6 +64,7 @@ Testy:
 ```bash
 python -m unittest discover -s tests -v
 ```
+Część testów korzysta z danych, więc najpierw uruchom notatniki 1–3.
 
 ## Śledzenie eksperymentów
 
@@ -76,9 +77,11 @@ w `out/eksperymenty/`:
 | `selekcja_cech.csv` | metoda selekcji × liczba cech × model |
 | `zespoly.csv` | zespoły i ich składniki |
 | `grid.csv`, `optuna.csv`, `ga_rf.csv`, `ga.csv` | każda oceniona konfiguracja strojenia (GA: pokolenie, maska cech) |
-| `strojenie_podsumowanie.csv` | zwycięzcy metod strojenia: CV i holdout |
-| `kontrola_regularyzacja.csv`, `kontrola_zagniezdzona.csv`, `kontrola_krzywa_fal.csv` | kontrole wniosków etapu 2 na 13 falach |
+| `strojenie_podsumowanie.csv` | dziewięciu finalistów: CV i holdout |
+| `kontrola_regularyzacja.csv`, `kontrola_zagniezdzona.csv`, `kontrola_krzywa_fal.csv`, `kontrola_ziarna_selektora.csv` | kontrole wniosków etapu 2 |
 | `test_koncowy.csv` | ocena ustalonych wariantów na teście |
+
+Pozostałe pliki to tabele pomocnicze notatników 5 i 6.
 
 Pełne dzienniki strojenia są też w `out/przebiegi/etap2_v2/`. Notatnik 6 czyta ten katalog i przy zapisie wyników kopiuje te same próby do `out/eksperymenty/`.
 Ponowne uruchomienie notatnika czyści jego pliki i zapisuje je od nowa, więc z plików da się odtworzyć każdy wybór.

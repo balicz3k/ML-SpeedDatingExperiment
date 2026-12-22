@@ -120,8 +120,8 @@
       "accuracy std": 0.0317860510259045,
       "ROC AUC train mean": 0.6649266507481636,
       "ROC AUC train std": 0.01810073506387439,
-      "czas [s] mean": 0.0103445285001726,
-      "czas [s] std": 0.0010861421187047728
+      "czas [s] mean": 0.056448473400450894,
+      "czas [s] std": 0.011441323413305815
     },
     {
       "model": "ExtraTrees",
@@ -141,8 +141,8 @@
       "accuracy std": 0.08627544178691408,
       "ROC AUC train mean": 0.9823462197225981,
       "ROC AUC train std": 0.0025014472931077316,
-      "czas [s] mean": 0.37013654170004884,
-      "czas [s] std": 0.04809554360009171
+      "czas [s] mean": 0.591326160999597,
+      "czas [s] std": 0.0635161530763923
     },
     {
       "model": "LR ElasticNet",
@@ -162,8 +162,8 @@
       "accuracy std": 0.06387795548718164,
       "ROC AUC train mean": 0.7977183663654024,
       "ROC AUC train std": 0.008018966497973979,
-      "czas [s] mean": 0.43974773990012184,
-      "czas [s] std": 0.1288444414503158
+      "czas [s] mean": 0.48712025259992514,
+      "czas [s] std": 0.16967482643340653
     },
     {
       "model": "SVM",
@@ -183,8 +183,8 @@
       "accuracy std": 0.06703008966551897,
       "ROC AUC train mean": 0.9828085892999517,
       "ROC AUC train std": 0.002565054530251352,
-      "czas [s] mean": 0.20612651259989434,
-      "czas [s] std": 0.052291178464098385
+      "czas [s] mean": 0.31465205700005755,
+      "czas [s] std": 0.1526422602799704
     },
     {
       "model": "RF",
@@ -204,8 +204,8 @@
       "accuracy std": 0.03488751696632481,
       "ROC AUC train mean": 0.9831451724253768,
       "ROC AUC train std": 0.0020185340607475955,
-      "czas [s] mean": 0.540513126100177,
-      "czas [s] std": 0.06658473666928402
+      "czas [s] mean": 0.5675936155003001,
+      "czas [s] std": 0.1066930663811358
     },
     {
       "model": "HGB",
@@ -225,8 +225,8 @@
       "accuracy std": 0.07798573700351341,
       "ROC AUC train mean": 0.9495754200893145,
       "ROC AUC train std": 0.009269803163276006,
-      "czas [s] mean": 0.4331170487002055,
-      "czas [s] std": 0.045063914970659265
+      "czas [s] mean": 0.5388899593999668,
+      "czas [s] std": 0.06819603259063708
     },
     {
       "model": "MLP",
@@ -246,8 +246,8 @@
       "accuracy std": 0.04791072430881782,
       "ROC AUC train mean": 0.9999057350868507,
       "ROC AUC train std": 0.0001177245674932519,
-      "czas [s] mean": 1.289671674300007,
-      "czas [s] std": 0.19864528446030003
+      "czas [s] mean": 3.2168145708004885,
+      "czas [s] std": 0.7594734561997949
     },
     {
       "model": "kNN",
@@ -267,8 +267,8 @@
       "accuracy std": 0.0317860510259045,
       "ROC AUC train mean": 0.7414955009385192,
       "ROC AUC train std": 0.00879522827077908,
-      "czas [s] mean": 0.029065883299881533,
-      "czas [s] std": 0.003056553250571278
+      "czas [s] mean": 0.121771055699719,
+      "czas [s] std": 0.062491196591154465
     },
     {
       "model": "LR (baseline)",
@@ -288,8 +288,8 @@
       "accuracy std": 0.09852633563260658,
       "ROC AUC train mean": 0.8352528810359034,
       "ROC AUC train std": 0.010296079005450183,
-      "czas [s] mean": 0.06869337469997845,
-      "czas [s] std": 0.013548858289289836
+      "czas [s] mean": 0.06513578290032455,
+      "czas [s] std": 0.012711163535319876
     },
     {
       "model": "CatBoost",
@@ -309,8 +309,8 @@
       "accuracy std": 0.0317860510259045,
       "ROC AUC train mean": 0.8803008442868142,
       "ROC AUC train std": 0.010761144113790456,
-      "czas [s] mean": 0.395757790099924,
-      "czas [s] std": 0.040313954383949926
+      "czas [s] mean": 0.8964465866996761,
+      "czas [s] std": 0.1946912301514351
     },
     {
       "model": "Dummy",
@@ -330,8 +330,8 @@
       "accuracy std": 0.018257192631358728,
       "ROC AUC train mean": 0.5050112340440486,
       "ROC AUC train std": 0.01260392118196027,
-      "czas [s] mean": 0.03043797899999845,
-      "czas [s] std": 0.0022138393345769386
+      "czas [s] mean": 0.12631279080014793,
+      "czas [s] std": 0.04564611934057355
     }
   ],
   "ensembles": [
@@ -353,8 +353,8 @@
       "accuracy std": 0.06387795548718164,
       "ROC AUC train mean": 0.7977183663654024,
       "ROC AUC train std": 0.008018966497973979,
-      "czas [s] mean": 0.43974773990012184,
-      "czas [s] std": 0.1288444414503158,
+      "czas [s] mean": 0.48712025259992514,
+      "czas [s] std": 0.16967482643340653,
       "rodzaj": "składnik"
     },
     {
@@ -375,8 +375,8 @@
       "accuracy std": 0.03488751696632481,
       "ROC AUC train mean": 0.9831451724253768,
       "ROC AUC train std": 0.0020185340607475955,
-      "czas [s] mean": 0.540513126100177,
-      "czas [s] std": 0.06658473666928402,
+      "czas [s] mean": 0.5675936155003001,
+      "czas [s] std": 0.1066930663811358,
       "rodzaj": "składnik"
     },
     {
@@ -397,8 +397,8 @@
       "accuracy std": 0.07798573700351341,
       "ROC AUC train mean": 0.9495754200893145,
       "ROC AUC train std": 0.009269803163276006,
-      "czas [s] mean": 0.4331170487002055,
-      "czas [s] std": 0.045063914970659265,
+      "czas [s] mean": 0.5388899593999668,
+      "czas [s] std": 0.06819603259063708,
       "rodzaj": "składnik"
     },
     {
@@ -419,8 +419,8 @@
       "accuracy std": 0.06703008966551897,
       "ROC AUC train mean": 0.9828085892999517,
       "ROC AUC train std": 0.002565054530251352,
-      "czas [s] mean": 0.20612651259989434,
-      "czas [s] std": 0.052291178464098385,
+      "czas [s] mean": 0.31465205700005755,
+      "czas [s] std": 0.1526422602799704,
       "rodzaj": "składnik"
     },
     {
@@ -441,8 +441,8 @@
       "accuracy std": 0.0317860510259045,
       "ROC AUC train mean": 0.6649266507481636,
       "ROC AUC train std": 0.01810073506387439,
-      "czas [s] mean": 0.0103445285001726,
-      "czas [s] std": 0.0010861421187047728,
+      "czas [s] mean": 0.056448473400450894,
+      "czas [s] std": 0.011441323413305815,
       "rodzaj": "lider pojedynczy"
     },
     {
@@ -463,8 +463,8 @@
       "accuracy std": 0.07328872811850143,
       "ROC AUC train mean": 0.9466254939026786,
       "ROC AUC train std": 0.005673031742650687,
-      "czas [s] mean": 7.962878047600043,
-      "czas [s] std": 1.1234595439754456,
+      "czas [s] mean": 16.03684138499957,
+      "czas [s] std": 3.047138830686826,
       "rodzaj": "zespół"
     },
     {
@@ -485,8 +485,8 @@
       "accuracy std": 0.050641175523705804,
       "ROC AUC train mean": 0.9599917224004202,
       "ROC AUC train std": 0.003478631061147674,
-      "czas [s] mean": 1.4746063176001372,
-      "czas [s] std": 0.22707354651513917,
+      "czas [s] mean": 1.415528672700384,
+      "czas [s] std": 0.23124744338316552,
       "rodzaj": "zespół"
     },
     {
@@ -507,8 +507,8 @@
       "accuracy std": 0.09903988707271642,
       "ROC AUC train mean": 0.8917316832504311,
       "ROC AUC train std": 0.10953259185123239,
-      "czas [s] mean": 7.909245718599959,
-      "czas [s] std": 1.0781259042296656,
+      "czas [s] mean": 7.572536059600679,
+      "czas [s] std": 0.9768306907916833,
       "rodzaj": "zespół"
     },
     {
@@ -529,8 +529,8 @@
       "accuracy std": 0.056986356221467034,
       "ROC AUC train mean": 0.7891684832192631,
       "ROC AUC train std": 0.00950072759085834,
-      "czas [s] mean": 119.03911949489994,
-      "czas [s] std": 21.12416657802806,
+      "czas [s] mean": 115.42764210069981,
+      "czas [s] std": 18.858240375207696,
       "rodzaj": "zespół"
     },
     {
@@ -551,8 +551,8 @@
       "accuracy std": 0.07065062705736444,
       "ROC AUC train mean": 0.9381660436091602,
       "ROC AUC train std": 0.004524708343810078,
-      "czas [s] mean": 3.6195248441998955,
-      "czas [s] std": 0.35627555510894715,
+      "czas [s] mean": 3.6051302210998983,
+      "czas [s] std": 0.4003853325962178,
       "rodzaj": "zespół"
     }
   ],
