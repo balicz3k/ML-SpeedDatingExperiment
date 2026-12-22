@@ -6,8 +6,8 @@ prowadzący prosi kierować na prywatny czat w Teams. W Delcie nie ma osobnego z
 zadanie w kursie, „Wstępne przetwarzanie danych”, jest oddane. Formę oddania trzeba więc potwierdzić
 z prowadzącym.
 
-Stan na 15.12.2026 (repozytorium na GitHubie, commit `122f651` z 09.12): **wszystkie punkty są zrobione**.
-Poniżej każdy punkt ma przypisane miejsce w repozytorium, a na końcu jest lista drobnych poprawek.
+Stan na 22.12.2026: **wszystkie punkty są zrobione**.
+Poniżej każdy punkt ma przypisane miejsce w repozytorium. Liczby w raporcie pochodzą z przebiegu z 22.12.
 
 ## Wymagania z 19.11 (podsumowanie tematów)
 
@@ -27,7 +27,7 @@ Poniżej każdy punkt ma przypisane miejsce w repozytorium, a na końcu jest lis
 | 7 | Zespoły: soft/hard voting, stacking, bagging; czy to ma sens na tle wyników | nb 5 §6, `zespoly.csv`, `raport/tab_zespoly.tex` | ✔ |
 | 8 | Porównanie z najlepszym pojedynczym modelem i wyniki składników | nb 5 §6, raport `etap2_sekcje.tex` (sekcja „Zespoły modeli”) | ✔ |
 | 9 | Gdzie zespół pomógł / zaszkodził: przykład błędu, grupa obserwacji lub różnica czasu | nb 5 §6 „Przykład: kiedy zespół pomógł…”, kolumny czasu w `zespoly.csv` | ✔ |
-| 10 | Strojenie: grid search (na 4.0) / Optuna, Ray Tune (4.5) / **genetyka (5.0)** | nb 6 §2–4, `grid.csv`, `optuna.csv`, `ga.csv` | ✔ wszystkie trzy |
+| 10 | Strojenie: grid search (na 4.0) / Optuna, Ray Tune (4.5) / **genetyka (5.0)** | nb 6 §2–4, `out/przebiegi/etap2_v2/` oraz kopie w `out/eksperymenty/` | ✔ wszystkie trzy |
 | 11 | Optymalizacja cech, np. chromosom binarny 1/0 | nb 6 §4 (GA: hiperparametry + maska cech; kolumna `maska` w `ga.csv`) | ✔ |
 | 12 | Zapisane parametry i zakresy, metryka wyboru, budżet (liczba prób / limit czasu) | nb 6 §1, raport „Strojenie hiperparametrów → Protokół” | ✔ |
 | 13 | Porównanie przed i po strojeniu | `strojenie_podsumowanie.csv` (wiersz „przed strojeniem”), raport „Przed i po strojeniu” | ✔ |
@@ -35,18 +35,5 @@ Poniżej każdy punkt ma przypisane miejsce w repozytorium, a na końcu jest lis
 | 15 | Porządne śledzenie eksperymentów (W&B, CSV albo NoSQL), możliwe odtworzenie wyboru | `out/eksperymenty/*.csv` (opis w README) | ✔ |
 | 16 | Uzupełniony raport | `raport/raport.pdf` (etap 1 + 2 w jednym dokumencie) | ✔ |
 
-## Do zrobienia przez agenta (drobne)
-
-1. **Wykresy bez outputu w notatnikach.** Komórki z wykresami nie mają zapisanych outputów: nb 5 komórki 5, 10, 23 i nb 6 komórka 13 (pliki
-   PNG w `out/` są, ale w otwartym notatniku przy obronie wykresu nie widać). Najprościej
-   przeliczyć oba notatniki w całości (`jupyter nbconvert --execute --inplace`, nb 5 ok. 20 min,
-   nb 6 ok. 60 min na CPU). **Uwaga:** przeliczenie nadpisuje CSV i może minimalnie zmienić liczby, więc
-   potem trzeba przebudować raport (`cd raport && latexmk -pdf raport.tex`) i sprawdzić, że liczby
-   w PDF zgadzają się z nowymi plikami. Wariant bezpieczniejszy, bez ruszania wyników: wykonać tylko te
-   4 komórki wykresów, czyli uruchomić notatnik do nich bez zapisu CSV. Wybrać pierwszy wariant, jeśli
-   czas pozwala.
-2. **Paczka do oddania** (`raport/do_oddania/`, w `.gitignore`) – zbudować od nowa po ewentualnym
-   przeliczeniu: PDF raportu + zip z `git archive HEAD`.
-3. Commity małe, polskie, bez `Co-authored-by` i bez wzmianek o AI; wypchnąć na `origin/main`.
-
-Nic więcej merytorycznie nie brakuje. Materiał do obrony jest w `docs/NAUKA.md` (w tym 20 pytań).
+Notatniki 5 i 6 mają zapisane outputy z przebiegu 22.12.2026. Materiał do obrony jest w `docs/NAUKA.md`.
+Paczka lokalna leży w `raport/do_oddania/` i nie jest częścią repozytorium.

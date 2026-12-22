@@ -4,7 +4,8 @@ Projekt z przedmiotu *Zaawansowane metody uczenia maszynowego* (PK, DS1).
 Cel: przewidzieć, czy spotkanie w eksperymencie speed dating zakończy się **matchem**
 (obie osoby chcą się spotkać ponownie), na podstawie informacji dostępnych **przed** rozmową.
 
-Raport (etap 1 + etap 2, jeden dokument): [`raport/raport.pdf`](raport/raport.pdf).
+Raport etapów 1 i 2: [`raport/raport.pdf`](raport/raport.pdf).
+Wersja z etapem 3: [`raport/raport_etapy_1_3.pdf`](raport/raport_etapy_1_3.pdf).
 
 ## Dane
 
@@ -34,16 +35,28 @@ Notatniki uruchamiaj po kolei (każdy korzysta z plików poprzedniego):
 | `1_speed_dating_experiment-primary_analysis.ipynb` | pobranie danych, pierwszy przegląd: rozmiar, braki, błędne wartości, warianty zapisu tekstu | – |
 | `2_preparing_data.ipynb` | połączenie wierszy kobiety i mężczyzny w jedno spotkanie, cel `outcome`, usunięcie cech zapisanych po decyzji, poprawki tekstu i liczb | `data/meetings.csv` |
 | `3_data_analysis.ipynb` | EDA: braki, błędy, typy kolumn, wartości odstające, rozkłady, korelacje; **podział grupowy train/test po falach** | `data/meetings_train.csv`, `data/meetings_test.csv`, `data/test_waves.txt` |
-| `4_etap1_model.ipynb` | etap 1: selekcja cech, korekta skal, 5 metod imputacji, potok przetwarzania, model bazowy na 10 ziarnach, wpływ rozmiaru zbioru treningowego, wykres 4 zmiennych, ocena na teście | `out/*.png`, `out/wyniki_etap1.json`, `raport/wyniki.tex`, `raport/tabela_walidacja.tex` |
-| `5_etap2_modele.ipynb` | etap 2: 9 modeli w tym samym potoku, precision@k (top 10%), zgodność błędów modeli, błędy w grupach, selekcja cech (korelacje, RFE, ExtraTrees, ważność permutacyjna), zespoły (głosowanie, stacking, bagging) | `out/e2_*.png`, `out/etap2_modele.json`, `raport/wyniki_etap2_modele.tex`, `raport/tab_*.tex` |
-| `6_etap2_strojenie.ipynb` | etap 2: holdout z 3 fal, grid search, Optuna, algorytm genetyczny (hiperparametry + maska cech), wybór wariantu, jednorazowa ocena na teście | `out/e2_*.png`, `out/etap2_strojenie.json`, `raport/wyniki_etap2_strojenie.tex`, `raport/tab_*.tex` |
+| `4_etap1_model.ipynb` | etap 1: 123 cechy, 5 metod imputacji, regresja bazowa na 10 podziałach, ziarna lasu, krzywa uczenia, wykres 4 zmiennych. Bez testu | `out/*.png`, `out/wyniki_etap1.json`, `raport/wyniki.tex`, `raport/tabela_walidacja.tex` |
+| `5_etap2_modele.ipynb` | etap 2 na 13 falach: modele, w tym LR 22, precision@k, błędy, selekcja i zespoły | `out/e2_*.png`, `out/etap2_modele.json`, `raport/wyniki_etap2_modele.tex`, `raport/tab_*.tex` |
+| `6_etap2_strojenie.ipynb` | strojenie lasu, wybór wariantu, kontrola na 3 falach i ocena na teście | `out/e2_*.png`, `out/etap2_strojenie.json`, `raport/wyniki_etap2_strojenie.tex`, `raport/tab_*.tex` |
+| `7_etap3_niezbalansowanie.ipynb` | etap 3: wagi klas, ROS, RUS i SMOTENC | `out/e3_niezbalansowanie.png`, `out/eksperymenty/e3_*.csv` |
+| `8_etap3_active_learning.ipynb` | etap 3: symulacja ograniczonej liczby etykiet | `out/e3_active_learning.png`, `out/eksperymenty/e3_active_learning*.csv` |
+| `9_organizator.ipynb` | przydział jednej rundy i prognoza po trzech rozmowach | `out/e3_historia.png`, `out/eksperymenty/e3_przydzial.csv` |
+| `demo_obrona.ipynb` | pokaz zapisanych wyników, bez treningu | – |
 
-Czas na 16-wątkowym CPU: notatnik 4 – ok. 2 min, 5 – ok. 20 min, 6 – ok. 60 min
-(obliczenia są równoległe po foldach, GPU nie jest potrzebne).
+Czas na tym komputerze: notatnik 4 około 3 min, notatnik 5 około 8 min.
+Notatnik 6 czyta zapisane strojenie z `out/przebiegi/etap2_v2/` i bez ponownego strojenia trwa poniżej minuty.
+Pełne strojenie (`PRZELICZ = True`) trwało około 6 min. GPU nie jest potrzebne.
 
-Wspólny kod notatników 4–6 jest w module [`src/speed_dating.py`](src/speed_dating.py): wczytanie danych
-i przygotowanie cech z etapu 1, potok przetwarzania, walidacja grupowa po falach, metryki (w tym precision@k),
-modele i zespoły etapu 2 oraz zapis śledzenia eksperymentów.
+Wspólny kod jest w pakiecie `src/`. [`src/speed_dating.py`](src/speed_dating.py) wczytuje dane
+i przygotowuje cechy z etapu 1, składa potok przetwarzania, walidację grupową po falach, metryki
+(w tym precision@k) oraz zapis śledzenia eksperymentów. Porównanie modeli jest w `src/comparison.py`,
+wybór i test w `src/evaluation.py`, strojenie w `src/tuning.py`. Etap 3 korzysta z `src/imbalance.py`,
+`src/active_learning.py` i `src/organizer.py`.
+
+Testy:
+```bash
+python -m unittest discover -s tests -v
+```
 
 ## Śledzenie eksperymentów
 
@@ -52,13 +65,14 @@ w `out/eksperymenty/`:
 
 | Plik | Zawartość |
 |---|---|
-| `porownanie_modeli.csv` | porównanie 9 modeli + powtórzenia na 5 ziarnach |
+| `porownanie_modeli.csv` | porównanie modeli, w tym LR 22 i CatBoost, oraz powtórzenia ziaren |
 | `selekcja_cech.csv` | metoda selekcji × liczba cech × model |
 | `zespoly.csv` | zespoły i ich składniki |
-| `grid.csv`, `optuna.csv`, `ga.csv` | każda oceniona konfiguracja strojenia (GA: pokolenie, maska cech) |
+| `grid.csv`, `optuna.csv`, `ga_rf.csv`, `ga.csv` | każda oceniona konfiguracja strojenia (GA: pokolenie, maska cech) |
 | `strojenie_podsumowanie.csv` | zwycięzcy metod strojenia: CV i holdout |
 | `test_koncowy.csv` | jednorazowa ocena zamrożonych wariantów na teście |
 
+Pełne dzienniki strojenia są też w `out/przebiegi/etap2_v2/`. Notatnik 6 czyta ten katalog i przy zapisie wyników kopiuje te same próby do `out/eksperymenty/`.
 Ponowne uruchomienie notatnika czyści jego pliki i zapisuje je od nowa, więc z plików da się odtworzyć każdy wybór.
 
 ## Raport
@@ -70,6 +84,10 @@ a wykresy z `out/`.
 ```bash
 cd raport
 latexmk -pdf raport.tex
+pdflatex -jobname=raport_etapy_1_3 '\def\TrzeciEtap{}\input{raport.tex}'
+bibtex raport_etapy_1_3
+pdflatex -jobname=raport_etapy_1_3 '\def\TrzeciEtap{}\input{raport.tex}'
+pdflatex -jobname=raport_etapy_1_3 '\def\TrzeciEtap{}\input{raport.tex}'
 ```
 
 ## Najważniejsze decyzje
@@ -80,4 +98,5 @@ latexmk -pdf raport.tex
 - **Wszystkie uczone przekształcenia** (imputacja, skalowanie, one-hot, selekcja cech) dopasowywane tylko na części
   treningowej, wewnątrz `Pipeline`.
 - **Metryka główna:** ROC AUC; pomocnicze: average precision, precision@10%, balanced accuracy, F1 klasy match.
-- **Test** użyty raz, na końcu notatnika 6, dla wariantów zamrożonych wcześniej.
+- **Test** liczony na końcu notatnika 6, po zamrożeniu wyboru. Te fale były już oglądane we wcześniejszej wersji, więc to nie jest nowa niezależna próba.
+- **Wybór:** najwyższe średnie ROC AUC w CV. Holdout może tylko cofnąć kandydata do lasu bez strojenia.

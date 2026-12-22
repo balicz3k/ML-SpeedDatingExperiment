@@ -2,7 +2,7 @@
 
 Każdy temat: **schemat** → **pojęcia (czym jest / co robi)** → **moje liczby** → **gdzie to jest**.
 Wykresy są w `out/`, liczby w `raport/wyniki*.tex`, `raport/tab_*.tex` i `out/eksperymenty/*.csv`.
-Liczby poniżej są przepisane z tych plików (stan na 09.12.2026) – w razie wątpliwości wierz plikom.
+Liczby poniżej są przepisane z tych plików (stan na 22.12.2026) – w razie wątpliwości wierz plikom.
 
 ---
 
@@ -19,7 +19,7 @@ Liczby poniżej są przepisane z tych plików (stan na 09.12.2026) – w razie w
 ```
 
 * **Jednostka** = jedno spotkanie (para K–M). Surowe dane: 8378 wierszy = decyzje pojedynczych osób.
-  Łączę wiersz kobiety i mężczyzny → **4184 spotkania**, match w ok. **16–17%**.
+  Łączę wiersz kobiety i mężczyzny → **4184 spotkania**. W części rozwojowej match ma **15,9%** par.
 * **Cel** `match` (0/1). **Cechy** tylko sprzed rozmowy: wiek, rasa, kierunek studiów, kariera, zainteresowania (1–10),
   preferencje (rozdanie 100 pkt: atrakcyjność, szczerość, inteligencja, zabawa, ambicja, wspólne zainteresowania),
   samoocena, cel przyjścia (`goal`), jak często randkuje (`date`) i wychodzi (`go_out`).
@@ -32,20 +32,18 @@ Liczby poniżej są przepisane z tych plików (stan na 09.12.2026) – w razie w
 ## 2. Podział po falach i przeciek
 
 ```
- 21 fal (wydarzeń); w fali każdy rozmawia z każdym z drugiej płci
- ┌──────────────── train: 16 fal, 3296 spotkań ────────────────┐ ┌─ test: 5 fal, 888 ─┐
- │ 3 4 5 6 7 8 10 11 12 13 14 15 17 19 20 21                     │ │ 1 2 9 16 18         │
- └──────────────────────────────────────────────────────────────┘ └─────────────────────┘
-        │ etap 2 (notatnik 6): holdout = fale 4, 14, 15 (1026 spotkań)
-        ▼
-  część strojenia = 13 fal (2270) ──► 10 podziałów: 80% fal uczy, 20% fal waliduje (CV)
+ 21 fal
+ rozwój: 13 fal, 2270 par     kontrola: fale 4, 14, 15, 1026 par     test: fale 1, 2, 9, 16, 18, 888 par
+ porównanie modeli: 2 × 5 GroupKFold na 13 falach
+ końcowe uczenie: 16 fal, 3296 par
 ```
 
-* **GroupShuffleSplit / GroupKFold** – dzielą całe grupy (fale), nie wiersze. Każda osoba ma 10–22 rozmowy w jednej fali.
+* **GroupKFold** dzieli całe fale, nie wiersze. Każda osoba ma 5–22 rozmowy.
   Przy losowym podziale wierszy ta sama osoba byłaby w treningu i teście → model „zna” ludzi → zawyżony wynik.
 * **Przeciek (leakage)** = informacja z walidacji/testu wpływa na uczenie. Moje zabezpieczenia: podział po falach,
   wszystko, co się uczy (imputacja, skalowanie, one-hot, selekcja cech), siedzi w `Pipeline` i jest dopasowane tylko
-  na części uczącej każdego podziału, test użyty **raz**.
+  na części uczącej każdego podziału. Test w tym przebiegu jest liczony raz, ale te same fale
+  były już oglądane we wcześniejszej wersji projektu.
 * **Holdout** = 3 fale wyjęte z train, których strojenie nie widzi. Sprawdza, czy strojenie nie „przeuczyło się na foldach”.
 
 ---
@@ -54,13 +52,14 @@ Liczby poniżej są przepisane z tych plików (stan na 09.12.2026) – w razie w
 
 ```
  kolumny surowe
-   │ bez uczenia: usuń id, tekst, kolumny stałe, 19 duplikatów, kolumny > 60% braków
-   │              dodaj age_diff, same_field; bloki punktowe → udziały (fale 6–9 miały skalę 1–10)
-   ▼ 123 cechy
- ColumnTransformer ─┬─ liczbowe (111): mediana → StandardScaler
-                    ├─ skośne (4: income, tuition, mn_sat): mediana → log1p → StandardScaler
-                    └─ nominalne (8: race, goal, field_cd, career_c, condtn): dominanta → one-hot (rzadkie <20 → „inne”)
-   ▼ 190 kolumn
+   │ bez uczenia: usuń id, tekst, kolumny stałe i 19 kopii odpowiedzi partnera
+   │              zostaw stałą listę rzadkich pól; dodaj age_diff i same_field
+   │              bloki punktowe obu osób przelicz na udziały w 100 punktach
+   ▼ 123 cechy, w tym własne odpowiedzi obu osób
+ ColumnTransformer ─┬─ liczbowe i porządkowe (110): mediana → StandardScaler
+                    ├─ skośne (4): mediana → log1p → StandardScaler
+                    └─ nominalne (9): dominanta → one-hot
+   ▼ 184–190 kolumn, zależnie od foldu
  [opcjonalnie: selekcja cech] → model
 ```
 
@@ -68,8 +67,10 @@ Liczby poniżej są przepisane z tych plików (stan na 09.12.2026) – w razie w
   MICE (każda kolumna przewidywana regresją z pozostałych). Etap 1: wyniki w granicach rozrzutu → **mediana** (najprostsza).
 * **log1p** – ściska długi ogon dochodów. **StandardScaler** – średnia 0, odchylenie 1 (ważne dla LR, SVM, kNN).
 * **One-hot** – kategoria → kolumny 0/1.
-* Etap 1 wynik: baseline LR walidacja **0,588 ± 0,045**, test **0,571** (losowy 0,482).
-* Moduł `src/speed_dating.py` – ten sam kod w notatnikach 4–6; po przeniesieniu notatnik 4 daje identyczne liczby.
+* Etap 1: regresja z medianą ma na 13 falach ROC AUC **0,542 ± 0,027**, model losowy **0,496**.
+  KNN ma wyższą średnią (0,558), ale medianę zostawiam jako prosty punkt odniesienia.
+* Krzywa uczenia: przy 10% spotkań walidacja 0,559, przy 100% 0,542. Więcej spotkań tych samych osób nie poprawiło rankingu.
+* Test baseline jest liczony dopiero w notatniku 6: ROC AUC **0,575**.
 
 ---
 
@@ -77,20 +78,22 @@ Liczby poniżej są przepisane z tych plików (stan na 09.12.2026) – w razie w
 
 | Model | Czym jest / co robi | ROC AUC (10 podziałów) | AUC na uczących |
 |---|---|---|---|
-| RF – las losowy | 500 drzew, każde na losowej próbce wierszy i cech; głosują | **0,611 ± 0,042** | 0,988 |
-| LR ElasticNet | regresja z karą L1 (zeruje zbędne wagi) + L2 (zmniejsza wagi) | 0,610 ± 0,035 | 0,777 |
-| ExtraTrees | jak las, ale progi podziałów losowe | 0,598 ± 0,041 | 0,988 |
-| SVM (RBF) | granica z największym marginesem; jądro RBF = granica krzywa | 0,595 ± 0,037 | 0,981 |
-| HGB | gradient boosting: każde kolejne drzewo poprawia błędy poprzednich | 0,591 ± 0,041 | 0,931 |
-| LR (baseline) | regresja logistyczna C=1 z etapu 1 | 0,588 ± 0,045 | 0,803 |
-| kNN | patrzy na 50 najbliższych spotkań | 0,577 ± 0,038 | 0,741 |
-| MLP | mała sieć neuronowa (32 neurony) | 0,569 ± 0,049 | 0,760 |
-| Dummy | losuje z częstością klas | 0,491 ± 0,018 | – |
+| LR 22 | regresja na 22 cechach, C=0,01 | **0,604 ± 0,061** | 0,665 |
+| ExtraTrees | 150 drzew, progi losowe | 0,571 ± 0,051 | 0,982 |
+| LR ElasticNet | regresja L1+L2 | 0,569 ± 0,030 | 0,798 |
+| SVM (RBF) | granica z jądrem RBF | 0,569 ± 0,051 | 0,983 |
+| RF | las losowy, 150 drzew | 0,564 ± 0,067 | 0,983 |
+| HGB | gradient boosting | 0,563 ± 0,050 | 0,950 |
+| MLP | sieć, 32 neurony | 0,553 ± 0,060 | 1,000 |
+| kNN | 50 sąsiadów | 0,548 ± 0,066 | 0,741 |
+| LR (baseline) | regresja C=1 z etapu 1 | 0,542 ± 0,027 | 0,835 |
+| CatBoost | 120 iteracji, CPU | 0,538 ± 0,065 | 0,880 |
+| Dummy | losuje z częstością klas | 0,496 ± 0,028 | 0,505 |
 
-* **Najlepszy = RF** (reguła: najwyższy średni ROC AUC). W tych samych podziałach +0,023 nad baseline, lepszy w 7/10 podziałów.
-* **Przeuczenie:** las ~0,99 na uczących vs ~0,61 na walidacji. Dlatego później stroję go w stronę „bardziej losowych” drzew.
-* **F1 przy progu 0,5** lasu ≈ 0,02 – nie dlatego, że model zły, tylko jego prawdopodobieństwa rzadko przekraczają 0,5 → porównuję ranking.
-* **Ziarna:** las na 5 ziarnach – odchylenie średniego AUC ok. 0,002; największe (MLP) 0,014 ≪ rozrzut między podziałami (~0,04).
+* **Najwyższe CV ma LR 22.** Różnica do baseline wynosi średnio +0,062 i występuje w 8/10 podziałów. Odchylenie LR 22 to 0,061, więc przewaga nie jest pewna.
+* **Przeuczenie:** las ma AUC 0,983 na części uczącej i 0,564 na walidacji. LR 22 ma 0,665 i 0,604.
+* **F1 przy progu 0,5** dla LR 22 wynosi 0, bo jej wyniki rzadko przekraczają 0,5. Porównuję ranking.
+* **Ziarna:** największe odchylenie średniego AUC między ziarnami ma MLP (0,012).
 
 ---
 
@@ -108,8 +111,8 @@ Liczby poniżej są przepisane z tych plików (stan na 09.12.2026) – w razie w
 * **ROC AUC** – jakość całego rankingu, niezależna od progu → **miara główna**.
 * **AP (average precision)** – pole pod krzywą precyzja–czułość; czuła na rzadką klasę; losowo ≈ udział matchy (0,17).
 * **precision@k** – „ilu z zaproszonych k% par to matche”. To pytanie organizatora.
-  Top 10%: **SVM 0,299**, ElasticNet 0,292, baseline 0,267, las 0,258 (losowo 0,167).
-  → najlepszy w średniej (las) **nie** jest najlepszy na samej górze rankingu.
+  Top 10% w CV: **LR 22 0,278**, ElasticNet 0,275, baseline 0,229, las 0,199. Losowo około 0,159.
+  W tym przebiegu LR 22 prowadzi zarówno w AUC, jak i w top 10%.
 * **F1 / balanced accuracy** – jakość decyzji przy progu; zależą od kalibracji.
 * **std w foldach** – rozrzut między 10 podziałami; jeśli różnica modeli < std, nie mogę powiedzieć, że jeden jest pewnie lepszy.
 
@@ -127,15 +130,12 @@ Wykresy `out/e2_zgodnosc_bledow.png`, `out/e2_bledy_w_grupach.png`, tabela `rapo
  Q = (n11·n00 − n01·n10) / (n11·n00 + n01·n10)     1 = mylą się zawsze razem, 0 = niezależnie
 ```
 
-* **Przewidywania spoza foldu (OOF)** – każde spotkanie przewiduje model, który go nie widział (GroupKFold, 8 foldów po 2 fale).
-* Każdy model wskazuje tyle par, ile jest matchy (16,7%) → porównuję błędy, a nie kalibrację.
-* Moje liczby: średnia **Q = 0,81**, korelacja Spearmana wyników **0,47**, kappa **0,29**; na **7,0%** spotkań mylą się wszystkie modele.
-  Najbardziej podobne: LR baseline ↔ ElasticNet (Spearman 0,87), RF ↔ ExtraTrees i RF ↔ HGB (0,74).
-* Wniosek: modele mylą się na tych samych parach → **zespół ma mało do zyskania**.
-* **Grupy:** wiek K/M, rasa, ta sama rasa, `goal`, różnica wieku, fala.
-  - Największe różnice **między falami**: AUC lasu od **0,431 do 0,723**, 2 z 15 fal poniżej 0,5.
-  - Pary **tej samej rasy** trudniejsze (baseline 0,512, las 0,566) niż różnej rasy (0,615 / 0,601).
-  - Małe grupy (np. `goal` = poważny związek, ~100 spotkań) → wyniki bardzo niepewne.
+* **Przewidywania spoza foldu (OOF)** – każde spotkanie przewiduje model, który go nie widział. Są 2 powtórzenia po 5 foldów.
+* Moje liczby: średnia **Q = 0,92**, korelacja Spearmana **0,53**, kappa **0,27**; na **8,4%** spotkań mylą się wszystkie porównane modele.
+* Wniosek: modele często mylą się razem, więc zespół ma mało niezależnych poprawek.
+* **Grupy:** fala 6 ma 25 par, więc nie ma AUC. W pozostałych 12 falach AUC LR 22 wynosi od **0,416 do 0,749**. W 3 falach jest poniżej 0,5.
+  - Pary tej samej rasy: baseline 0,502, LR 22 0,579. Pary różnej rasy: 0,582 i 0,594.
+  - Fala 20: baseline 0,724, LR 22 0,416.
 
 ---
 
@@ -149,12 +149,11 @@ Wykresy `out/e2_zgodnosc_bledow.png`, `out/e2_bledy_w_grupach.png`, tabela `rapo
  permutacyjna:    przemieszaj jedną cechę na walidacji → o ile spadł ROC AUC (tylko do wyjaśnienia)
 ```
 
-* **Regresja zyskuje dużo:** filtr korelacji, k = 45 → **0,627 ± 0,055** (wszystkie 190 cech: 0,588).
-* **Las nie zyskuje:** najlepiej przy wszystkich 190 cechach (0,611) – sam wybiera cechy przy podziałach.
-* 26 cech wybieranych w ≥ 8/10 podziałów: m.in. `pf_o_sha` (ile partner daje punktów wspólnym zainteresowaniom),
-  `shar1_1`, `concerts`, `date`, `go_out`, `tv`, `movies`, `same_field`, `tuition`, kierunek i kariera.
-* Ważność permutacyjna: najważniejsza `pf_o_sha_woman` (spadek ~0,016), reszta tysięczne części → żadna cecha sama nie rozstrzyga.
-* Pułapka: k = 45 wybrałem na podziałach całego train; na części strojenia (inne podziały) ta wersja ma już tylko 0,544 → część zysku była dopasowaniem.
+* **Najwyższy wynik selekcji:** regresja bazowa, ExtraTrees, 45 cech → **0,608 ± 0,035**. Bez selekcji ta regresja ma 0,542.
+* **Las:** najlepszy wariant selekcji ma 0,578 przy 45 cechach. Pełny las ma 0,564.
+* 29 kolumn wybieranych w co najmniej 8 z 10 podziałów, m.in. `age_woman`, `same_field`, `date_man`, `samerace_woman`.
+* Ważność permutacyjna lasu: największy średni spadek ma `race_man`, około 0,009. Przedziały są szerokie, więc żadna cecha sama nie rozstrzyga.
+* Liczbę 45 cech wybrano na tych samych 13 falach, na których liczono CV. Holdout i test tego wyboru nie poprawiały.
 
 ---
 
@@ -165,56 +164,55 @@ Wykresy `out/e2_zgodnosc_bledow.png`, `out/e2_bledy_w_grupach.png`, tabela `rapo
  hard:     [LR] tak  [RF] nie  [HGB] tak  [SVM] nie   → wynik = 2/4 głosów
  soft:     (p_LR + p_RF + p_HGB + p_SVM) / 4
  stacking: składniki → przewidywania z wewnętrznych foldów (po falach) → meta-LR uczy się „komu ufać”
- bagging:  25 kopii modelu, każda na losowych 80% wierszy → średnia
+ bagging:  10 kopii modelu, każda na losowych 80% wierszy → średnia
 ```
 
 | Zespół | ROC AUC | komentarz |
 |---|---|---|
-| głosowanie soft | **0,621 ± 0,040** | najlepszy; +0,010 ± 0,017 nad lasem, lepszy w 7/10 |
-| bagging LR EN | 0,605 | regresja stabilna → nic nie daje, a uczy się ~420 s |
-| bagging HGB | 0,601 | lepszy od samego HGB (0,591) – uśrednia zmienny model |
-| głosowanie hard | 0,587 | traci informację (tylko 0–4 głosy) |
-| stacking | 0,587 | meta-model przeucza się na małej liczbie fal; wagi: RF 1,21, SVM 0,65, EN 0,62, HGB 0,14 |
+| głosowanie soft | **0,575 ± 0,046** | najlepszy zespół; +0,006 ± 0,021 nad ElasticNet, lepszy w 5/10 |
+| bagging LR EN | 0,574 | 88 ostrzeżeń o braku zbieżności |
+| bagging HGB | 0,564 | prawie jak sam HGB |
+| głosowanie hard | 0,556 | zostają tylko głosy 0–4 |
+| stacking | 0,556 | średnie wagi: ElasticNet 0,64, SVM 0,43, HGB 0,41, RF 0,24 |
 
-* **Stacking** = meta-model, który uczy się, którym modelom ufać. Tu ufa najbardziej lasowi.
-* **Czy ma sens?** Zysk < rozrzut między podziałami, koszt kilka razy większy, składniki mylą się razem → metodycznie OK, praktycznie mało daje.
+* Żaden zespół nie dochodzi do LR 22 (0,604). Względem LR 22 głosowanie miękkie ma średnio −0,029.
+* W top 10% na falę las trafia 46 matchy, a głosowanie miękkie 62.
 
 ---
 
 ## 9. Strojenie krok po kroku (wykresy `out/e2_ga_pokolenia.png`, `out/e2_strojenie_budzet.png`)
 
-Stroję **las losowy** (najlepszy w porównaniu). Parametry: `min_samples_leaf` 1–80, `max_features` 0,02–0,6,
-`max_depth` {brak, 4, 8, 16}, `class_weight` {balanced_subsample, brak}, imputacja {mediana, KNN}.
-Ocena konfiguracji = średni ROC AUC w 10 podziałach części strojenia (13 fal).
+Stroję **las losowy**, nawet jeśli w porównaniu wygrał inny model. Parametry: liść {10, 5, 20, 40},
+`max_features` {sqrt, 0,02, 0,05, 0,2}, głębokość {brak, 4, 8, 16}, wagi klas, udział próby.
+Imputacja zostaje medianą. Ocena = średni ROC AUC w 10 podziałach na 13 falach.
 
 ```
  GRID:   sprawdź wszystkie kombinacje siatki 4 × 4 (leaf × max_features) = 16 konfiguracji, 43 s
  OPTUNA: próba → wynik → model TPE szacuje, gdzie są dobre obszary → następna próba (60 prób × 3 ziarna)
  GA:
-   pokolenie 0: 24 osobniki (1 = ustawienia domyślne + wszystkie cechy, 23 losowe; cecha włączona z p = 0,8)
+   pokolenie 0: 12 osobników, w tym las domyślny
         │
         ▼  ocena: fitness = średni ROC AUC w CV
-   ┌─► selekcja turniejowa: losuję 3 osobniki, wygrywa najlepszy (2 razy → 2 rodziców)
-   │   krzyżowanie jednorodne (p = 0,9): każdy gen / bit maski od losowego rodzica
-   │   mutacja: gen z p = 0,25 (mały krok albo inna kategoria), bit maski z p = 2/123
-   │   elitaryzm: 2 najlepszych przechodzi bez zmian
-   └── nowe pokolenie (15 pokoleń; 332 nowe oceny, reszta z pamięci)
-
- chromosom = [leaf=5 | max_features=0,02 | depth=brak | weight=balanced | mediana || 1 0 1 1 ... 1 ] (123 bity)
+   ┌─► turniej 3 osobników, krzyżowanie jednorodne 0,9
+   │   mutacja parametru 0,25, w masce średnio 2 bity
+   │   2 elity przechodzą bez zmian
+   └── 6 kolejnych pokoleń po 8 dzieci; razem 60 ocen na ziarno
 ```
 
-| Metoda | CV (13 fal) | holdout (3 fale) | ocen | czas |
-|---|---|---|---|---|
-| przed strojeniem | 0,579 ± 0,052 | 0,551 | 1 | – |
-| grid search | 0,586 | 0,575 | 16 | 43 s |
-| Optuna | 0,597 | 0,558 | 60 | 222 s |
-| **algorytm genetyczny** | **0,630** | **0,584** | 332 | 926 s |
-| LR + selekcja (k=45) | 0,544 | 0,556 | 1 | 1 s |
-| zespół soft | 0,584 | 0,595 | 1 | 6 s |
+| Metoda | najlepsze CV | holdout | ocen |
+|---|---|---|---|
+| RF bez strojenia | 0,564 | 0,572 | 1 |
+| grid | 0,575 | 0,552 | 16 |
+| Optuna | 0,586 | 0,564 | 60 × 3 ziarna |
+| GA bez maski | 0,580 | 0,556 | 60 × 3 |
+| GA z maską | 0,601 | 0,563 | 60 × 3 |
+| LR 22 | 0,604 | 0,586 | 1 |
+| LR + ExtraTrees 45 | **0,608** | 0,578 | 1 |
+| głosowanie soft | 0,575 | **0,599** | 1 |
 
-* GA wybrał: leaf 5, max_features 0,02 (bardzo losowe drzewa), bez limitu głębokości, mediana, **88 z 123 cech**.
-* Różnica CV − holdout = ile „poprawy” to dopasowanie do foldów: największa przy GA (0,630 → 0,584), bo przeszukuje największą przestrzeń.
-* Powtórzenia na ziarnach: Optuna rozrzut najlepszych 0,006, GA 0,002 → wynik nie jest przypadkiem jednego ziarna.
+* Mediana najlepszego CV: grid 0,575, Optuna 0,586, GA bez maski 0,580, GA z maską 0,596.
+* Najlepsza maska zostawia 96 cech. Trzy najlepsze maski mają 69 wspólnych cech.
+* GA z maską ma wyższe CV niż las, ale nie wygrywa z selekcją regresji.
 
 ---
 
@@ -225,7 +223,8 @@ Ocena konfiguracji = średni ROC AUC w 10 podziałach części strojenia (13 fal
  ├─ porownanie_modeli.csv      9 modeli + 5 ziaren
  ├─ selekcja_cech.csv          model × metoda × k
  ├─ zespoly.csv
- ├─ grid.csv / optuna.csv / ga.csv   każda konfiguracja (GA: pokolenie, maska cech)
+ ├─ grid.csv / optuna.csv / ga_rf.csv / ga.csv   każda konfiguracja (GA: pokolenie, maska cech)
+ out/przebiegi/etap2_v2/          ten sam przebieg strojenia, z którego czyta notatnik 6
  ├─ strojenie_podsumowanie.csv       zwycięzcy: CV i holdout
  └─ test_koncowy.csv                 jednorazowy test
  wiersz = kiedy | co (parametry, maska) | wynik (średnia, std w foldach) | czas
@@ -237,20 +236,22 @@ Odtworzenie wyboru: posortuj `ga.csv` po `ROC AUC mean` → zwycięska konfigura
 
 ## 11. Wynik końcowy i wnioski (wykres `out/e2_test_koncowy.png`, tabela `raport/tab_test.tex`)
 
-**Reguła (ustalona przed holdoutem):** zamrażam kandydata z najwyższym CV na części strojenia; jeśli na holdoucie jest
-gorszy niż las bez strojenia, zostaję przy lesie bez strojenia. Zwycięzca: **las + GA** (CV 0,630, holdout 0,584 > 0,551).
+**Reguła:** kandydat ma najwyższe średnie CV. Jeśli na holdoucie przegrywa z lasem bez strojenia, zostaje las. Holdout nie wybiera trzeciego modelu.
+Kandydat: **LR + ExtraTrees 45** (CV 0,608, holdout 0,578 ≥ 0,572). Zostaje ten wariant.
 
-| Test (888 spotkań, 5 fal) | ROC AUC | AP | P@10% |
+| Test (888 par, 139 matchy) | ROC AUC | AP | P@10% |
 |---|---|---|---|
-| LR baseline (etap 1) | 0,571 | 0,202 | 0,225 |
-| RF bez strojenia | 0,598 | 0,236 | 0,292 |
-| LR + selekcja 45 cech | 0,592 | 0,223 | 0,270 |
-| zespół soft | 0,597 | 0,229 | 0,225 |
-| **RF + GA (zamrożony)** | **0,622** | **0,254** | **0,337** |
+| LR baseline | 0,575 | 0,206 | 0,213 |
+| RF bez strojenia | 0,592 | 0,223 | 0,292 |
+| **LR + ExtraTrees 45** | **0,571** | **0,205** | **0,247** |
+| LR 22 | 0,628 | 0,233 | 0,281 |
+| GA bez maski | 0,606 | 0,245 | 0,292 |
 
-* 95% przedział bootstrap: AUC 0,569–0,673; różnica do baseline **+0,004 … +0,096** → poprawa realna, ale mała.
-* F1 lasu przy 0,5 = 0,079 – trzeba dobrać próg; próg z holdoutu (0,387) na teście wskazuje więcej par niż 16,7% → rozkład wyników zmienia się między falami.
-* **Wniosek:** z ankiet sprzed spotkania sympatię pary da się przewidzieć tylko słabo (AUC ~0,6) – zgodnie z Joel i in. (2017).
+* Przedział AUC wybranego wariantu: 0,472–0,654. Różnica do baseline: od −0,073 do 0,027, czyli obejmuje zero.
+* Na teście najwyższe AUC ma LR 22. Wyboru nie zmieniam po teście.
+* Próg 0,5 wskazuje 355 par i trafia 70 matchy. Próg z CV (0,405) wskazuje 509 par i trafia 89.
+* Wspólne top 10%: 22 trafienia na 89 par. Osobno na falach: 18 trafień.
+* **Wniosek:** z ankiet sprzed spotkania sympatię pary da się przewidzieć tylko słabo.
 
 ---
 
@@ -260,19 +261,19 @@ gorszy niż las bez strojenia, zostaję przy lesie bez strojenia. Zwycięzca: **
 2. **Dlaczego podział po falach?** Ta sama osoba ma 10–22 rozmowy w jednej fali; losowy podział wierszy dałby te same osoby w train i test → przeciek i zawyżony wynik.
 3. **Czym jest przeciek i jak go unikasz?** Informacja z walidacji/testu trafia do uczenia. Podział po falach, cechy tylko sprzed rozmowy, wszystkie uczone kroki w `Pipeline`, test użyty raz.
 4. **Dlaczego ROC AUC, a nie accuracy?** Klasa match ma ~16%; model „zawsze nie” ma accuracy 0,843. ROC AUC ocenia ranking niezależnie od progu.
-5. **Co to precision@10% i co wyszło?** Udział matchy wśród 10% najwyżej ocenionych par. Walidacja: SVM 0,299, baseline 0,267, losowo 0,167. Test: las+GA 0,337 vs baseline 0,225.
-6. **Który model jest najlepszy i o ile?** Las losowy: 0,611 ± 0,042 vs baseline 0,588 ± 0,045; w tych samych podziałach +0,023, lepszy w 7/10.
-7. **Czemu las ma F1 prawie 0?** Jego prawdopodobieństwa rzadko przekraczają 0,5. Ranking ma dobry, próg trzeba dobrać osobno.
-8. **Czy wynik zależy od ziarna?** Mało: las na 5 ziarnach ma odchylenie ok. 0,002; znacznie więcej zmienia podział fal (~0,04).
-9. **Czy modele popełniają te same błędy?** Tak: średnia Q = 0,81, kappa 0,29, na 7% spotkań mylą się wszystkie. Dlatego zespoły dają mało.
-10. **W jakich grupach model jest słabszy?** Najbardziej różnią się fale (AUC 0,431–0,723). Pary tej samej rasy trudniejsze (0,566) niż różnej (0,601).
-11. **Jak robisz selekcję cech bez przecieku?** Selekcja jest krokiem `Pipeline`, więc w każdym podziale wybiera cechy tylko na części uczącej.
-12. **Co dała selekcja?** Regresji dużo (0,588 → 0,627 przy 45 cechach, filtr korelacji), lasowi nic (najlepiej wszystkie cechy).
-13. **Co to stacking?** Meta-model (regresja logistyczna), który uczy się na przewidywaniach składników z wewnętrznych foldów, którym składnikom ufać. U mnie ufał najbardziej lasowi, ale wyszedł 0,587 – przeuczył się.
-14. **Który zespół najlepszy i czy warto?** Głosowanie miękkie 0,621 (+0,010 ± 0,017 nad lasem). Zysk mniejszy niż rozrzut, koszt kilka razy większy – metodycznie poprawny, praktycznie mało daje.
-15. **Czym różni się grid search od Optuny?** Grid sprawdza wszystkie punkty siatki (16), Optuna (TPE) wybiera kolejne próby na podstawie poprzednich wyników (60 prób).
-16. **Jak działa twój algorytm genetyczny?** Chromosom = 5 hiperparametrów + maska 123 cech; fitness = średni ROC AUC w CV; populacja 24, 15 pokoleń, turniej 3, krzyżowanie jednorodne 0,9, mutacja genu 0,25 i bitu 2/123, elitaryzm 2.
-17. **Po co holdout, skoro jest CV?** Strojenie wybiera najlepszy wynik spośród setek prób, więc CV zwycięzcy jest zawyżone. Holdout (3 fale) pokazuje prawdę: GA 0,630 w CV, 0,584 na holdoucie.
-18. **Jak wybrałeś model do testu?** Reguła ustalona wcześniej: najwyższe CV na części strojenia + kontrola na holdoucie. Wygrał las + GA.
-19. **Jaki jest wynik końcowy?** Test: ROC AUC 0,622 vs 0,571 baseline; P@10% 0,337 vs 0,225; przedział różnicy +0,004…+0,096.
-20. **Dlaczego wynik jest tak słaby i co dalej?** Sympatii konkretnej pary prawie nie da się przewidzieć z ankiet (Joel i in. 2017); tylko 21 fal → duża zmienność. Dalej: cechy dopasowania pary, kalibracja, ranking w obrębie fali.
+5. **Co to precision@10% i co wyszło?** Udział matchy wśród 10% najwyżej ocenionych par. W CV prowadzi LR 22 (0,278). Na teście wybrany wariant ma 0,247, baseline 0,213.
+6. **Który model jest najlepszy w CV i o ile?** LR 22: 0,604 ± 0,061 wobec baseline 0,542 ± 0,027. W tych samych podziałach +0,062, lepszy w 8/10. Potem selekcja daje 0,608.
+7. **Czemu LR 22 ma F1 równe 0?** Jej wyniki rzadko przekraczają 0,5. Ranking może być dobry, a próg 0,5 nic nie wskazuje.
+8. **Czy wynik zależy od ziarna?** Największe odchylenie między ziarnami ma MLP (0,012). Więcej zmienia podział fal.
+9. **Czy modele popełniają te same błędy?** Często tak: średnia Q = 0,92, kappa 0,27, na 8,4% spotkań mylą się wszystkie porównane modele.
+10. **W jakich grupach model jest słabszy?** Między falami AUC LR 22 wynosi 0,416–0,749. Na fali 20 baseline ma 0,724, a LR 22 0,416.
+11. **Jak robisz selekcję cech bez przecieku?** Selekcja jest krokiem `Pipeline` i w każdym podziale wybiera cechy tylko na części uczącej.
+12. **Co dała selekcja?** Regresji: 0,542 → 0,608 przy 45 cechach z ExtraTrees. Lasowi mniej: najlepszy wariant 0,578.
+13. **Co to stacking?** Meta-model uczy się na przewidywaniach składników z wewnętrznych foldów. Tu ma AUC 0,556.
+14. **Który zespół najlepszy i czy warto?** Głosowanie miękkie 0,575. Jest słabsze od LR 22. W top 10% na falę trafia więcej matchy niż las.
+15. **Czym różni się grid search od Optuny?** Grid sprawdza 16 punktów siatki. Optuna wybiera kolejne próby na podstawie poprzednich wyników, 60 ocen na ziarno.
+16. **Jak działa twój algorytm genetyczny?** Chromosom = 5 parametrów i maska 123 cech. Fitness = średnie AUC w CV. Populacja 12, potem 6 pokoleń, turniej 3, elitaryzm 2, razem 60 ocen.
+17. **Po co holdout, skoro jest CV?** CV zwycięzcy może być zawyżone. Holdout tylko sprawdza kandydata względem lasu. Nie wybiera modelu z najwyższym holdoutem.
+18. **Jak wybrałeś model do testu?** Najwyższe CV: LR + ExtraTrees 45. Holdout 0,578 nie jest gorszy od lasu 0,572, więc ten wariant zostaje.
+19. **Jaki jest wynik końcowy?** Test: wybrany wariant 0,571, baseline 0,575. Przedział różnicy obejmuje zero. LR 22 ma na teście 0,628, ale nie został wybrany regułą.
+20. **Dlaczego wynik jest tak słaby i co dalej?** Sympatii konkretnej pary prawie nie da się przewidzieć z ankiet (Joel i in. 2017). Jest tylko 21 fal. Dalej: ranking osobno na fali i ostrożniejsza reguła, która nie wybiera wariantu przegrywającego później z prostszym modelem.
