@@ -86,8 +86,12 @@ par, jak i~liczbę faktycznych matchy na krótkiej liście propozycji.
 
 \section{Dane i analiza wstępna}
 \subsection{Źródło i znaczenie kolumn}
-Zbiór \emph{Speed Dating Experiment} z~Kaggle (\texttt{annavictoria/speed-dating-experiment}),
-zebrany przez Fismana i~in.~\cite{fisman2006} na Columbia University w~latach 2002--2004.
+Zbiór \href{https://www.kaggle.com/datasets/annavictoria/speed-dating-experiment}{\emph{Speed Dating Experiment}}
+z~Kaggle (\texttt{annavictoria/speed-dating-experiment}, wersja~1, pobrany 16.10.2026)
+zebrali Fisman i~in.~\cite{fisman2006} na Columbia University w~latach 2002--2004.
+Uczestnikami byli głównie studenci studiów magisterskich i~zawodowych tej uczelni, więc wyników
+nie można przenosić na ogół ludzi. Kaggle podaje licencję jako nieznaną (\emph{Unknown}).
+Dane wykorzystuję tylko w~celach edukacyjnych i~nie dołączam ich do kodu.
 Najważniejsze kolumny opisuje tabela~\ref{tab:dane}.
 Ma 8378 wierszy i~195 kolumn. Jeden wiersz to decyzja \emph{jednej} osoby po jednej
 rozmowie. W~21 wydarzeniach (falach) wzięło udział 551 osób, co daje 4184 spotkania.
@@ -98,7 +102,7 @@ z~kolejnych tygodni), bo przed rozmową ich nie znamy, a ich użycie zawyżyłob
 
 \begin{table}[H]
 \centering
-\caption{Najważniejsze kolumny (końcówki \texttt{\_woman}/\texttt{\_man} oznaczają osobę w~parze).}
+\caption{Najważniejsze kolumny (końcówki \texttt{\_woman}/\texttt{\_man} oznaczają osobę w~parze). Wszystkie poza \texttt{match} są znane przed rozmową.}
 \label{tab:dane}
 \footnotesize
 \begin{tabularx}{\columnwidth}{@{}lYl@{}}
@@ -128,6 +132,10 @@ Z~powodu wielu braków wyłączam cztery kolumny: \texttt{expnum} obu osób
 oraz \texttt{mn\_sat} i~\texttt{income} mężczyzny. Lista jest stała i~nie zależy
 od podziału walidacji.
 
+\textbf{Duplikaty i~rzadkie kategorie:} nie ma powtórzonych wierszy ani par. Kategorie
+występujące mniej niż 20 razy w~części uczącej, np.\ niektóre kierunki studiów i~zawody,
+łączę w~jedną grupę.
+
 \textbf{Błędy:} literówki w~tekstach (np.\ \emph{finanace}), liczby zapisane jako tekst
 z~przecinkami, punkty preferencji, które nie sumują się do 100. W~bloku \texttt{1\_1}
 dotyczy to 9 osób, w~\texttt{2\_1} 19, a~w~\texttt{4\_1} 113, głównie z~fal 6--9,
@@ -155,14 +163,19 @@ różnicy wieku (oś Y) i~zgodności kodów pochodzenia (panele). Fale rozwojowe
 
 \section{Przegląd literatury}
 Fisman i~in.~\cite{fisman2006}, autorzy tych danych, badali, co wpływa na decyzję
-pojedynczej osoby. Korzystali jednak z~ocen wystawianych już w~trakcie rozmowy,
+pojedynczej osoby. Kobiety zwracały większą uwagę na inteligencję i~rasę partnera, a~mężczyźni
+na atrakcyjność fizyczną. Autorzy korzystali jednak z~ocen wystawianych już w~trakcie rozmowy,
 więc ich wyniki nie przenoszą się wprost na przewidywanie przed spotkaniem.
 
-Najbliższa mojemu zadaniu jest praca Joel i~in.~\cite{joel2017}. Na podobnych danych
-z~ankiet przed speed datingiem modele uczenia maszynowego częściowo przewidywały, czy ktoś
+W~drugiej pracy, opartej na tym samym eksperymencie~\cite{fisman2008}, ci sami autorzy
+pokazali, że kobiety silniej niż mężczyźni wolą partnerów własnej rasy, a~preferencje te zależą
+też od miejsca, w~którym ktoś dorastał. Zgodność pochodzenia jest też jedną z~cech mojego modelu.
+
+Najbliższa mojemu zadaniu jest praca Joel i~in.~\cite{joel2017}. W~dwóch badaniach uczestnicy wypełnili
+ponad 100 pytań przed czterominutowymi rozmowami. Lasy losowe częściowo przewidywały, czy ktoś
 jest ogólnie lubiany (7--27\% wariancji), ale nie potrafiły przewidzieć sympatii
-konkretnej pary. Dlatego
-słaby wynik mojego modelu jest spodziewany.
+konkretnej pary. To inne osoby, inny cel i~inna miara, więc liczb nie można porównywać
+wprost, ale słaby wynik mojego modelu jest z~tym zgodny.
 
 \section{Protokół eksperymentu}
 \subsection{Podział i granica dopasowania}
@@ -170,16 +183,16 @@ W~treningu jedna osoba ma od 5 do 22 rozmów. Gdybym podzielił wiersze losowo,
 ta sama osoba trafiłaby do zbioru treningowego i~testowego, a model mógłby ,,zapamiętać''
 ludzi zamiast się uczyć. Dlatego dzielę dane \textbf{po całych wydarzeniach}: każda
 fala trafia w~całości do jednego zbioru (ziarno 42). Sprawdziłem, że train i~test nie
-mają wspólnych uczestników.
+mają wspólnych uczestników. Listy fal są zapisane w~kodzie, więc podział jest zawsze taki sam.
 
 \begin{itemize}
-\item \textbf{Rozwój:} 2270 par, 13 fal. Dwa podziały na pięć grup
+\item \textbf{Rozwój:} 2270 par (54\%), 13 fal. Dwa podziały na pięć grup
 (\texttt{GroupKFold}, ziarna 42 i~43). Każda fala trafia raz do walidacji
 w~każdym powtórzeniu. Średnia z~10 wyników nadaje równą wagę foldom.
-\item \textbf{Kontrola (holdout):} 1026 par, fale 4, 14 i~15. Odkładam je przed
+\item \textbf{Kontrola (holdout):} 1026 par (25\%), fale 4, 14 i~15. Odkładam je przed
 porównaniem modeli. Po zamrożeniu wyboru dołączam je do rozwoju:
 łącznie 3296 spotkań na 16 falach do końcowego uczenia.
-\item \textbf{Test:} \TestPairs{} par, fale 1, 2, 9, 16 i~18. Te fale służą
+\item \textbf{Test:} \TestPairs{} par (21\%), fale 1, 2, 9, 16 i~18. Te fale służą
 tylko do końcowego porównania ustalonych wariantów w~tym przebiegu.
 \end{itemize}
 
