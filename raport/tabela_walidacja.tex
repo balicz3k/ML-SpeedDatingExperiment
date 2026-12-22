@@ -1,19 +1,19 @@
 \begin{table}[H]
 \centering
-\caption{Walidacja (10 podziałów grupowych): średnia $\pm$ odchylenie standardowe.}
+\caption{Walidacja po falach ($2\times5$ podziałów): średnia $\pm$ odchylenie standardowe.}
 \label{tab:val}
 \scriptsize
-\setlength{\tabcolsep}{4pt}
+\setlength{\tabcolsep}{3pt}
 \begin{tabular}{@{}lccc@{}}
 \toprule
-Imputacja & ROC AUC & AP & F1 (match)\\
+Wariant & ROC AUC & AP & F1 (match)\\
 \midrule
-średnia & 0{,}588 $\pm$ 0{,}044 & 0{,}233 $\pm$ 0{,}036 & 0{,}298 $\pm$ 0{,}036\\
-mediana & 0{,}588 $\pm$ 0{,}045 & 0{,}233 $\pm$ 0{,}038 & 0{,}301 $\pm$ 0{,}034\\
-dominanta & 0{,}587 $\pm$ 0{,}044 & 0{,}231 $\pm$ 0{,}035 & 0{,}298 $\pm$ 0{,}037\\
-KNN (k=5) & 0{,}603 $\pm$ 0{,}042 & 0{,}241 $\pm$ 0{,}039 & 0{,}306 $\pm$ 0{,}039\\
-MICE & 0{,}592 $\pm$ 0{,}041 & 0{,}237 $\pm$ 0{,}042 & 0{,}309 $\pm$ 0{,}027\\
-losowy (Dummy) & 0{,}512 $\pm$ 0{,}022 & 0{,}181 $\pm$ 0{,}014 & 0{,}195 $\pm$ 0{,}038\\
+średnia & 0{,}544 $\pm$ 0{,}026 & 0{,}210 $\pm$ 0{,}048 & 0{,}239 $\pm$ 0{,}062\\
+mediana & 0{,}542 $\pm$ 0{,}027 & 0{,}209 $\pm$ 0{,}051 & 0{,}237 $\pm$ 0{,}070\\
+dominanta & 0{,}545 $\pm$ 0{,}026 & 0{,}210 $\pm$ 0{,}048 & 0{,}243 $\pm$ 0{,}058\\
+KNN (k=5) & 0{,}558 $\pm$ 0{,}035 & 0{,}218 $\pm$ 0{,}060 & 0{,}258 $\pm$ 0{,}052\\
+MICE & 0{,}536 $\pm$ 0{,}034 & 0{,}209 $\pm$ 0{,}052 & 0{,}236 $\pm$ 0{,}067\\
+losowy (Dummy) & 0{,}496 $\pm$ 0{,}028 & 0{,}166 $\pm$ 0{,}034 & 0{,}154 $\pm$ 0{,}053\\
 \bottomrule
 \end{tabular}
 \end{table}

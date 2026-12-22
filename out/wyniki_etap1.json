@@ -1,416 +1,995 @@
 {
- "walidacja": [
-  {
-   "imputacja": "średnia",
-   "ROC AUC mean": 0.588,
-   "ROC AUC std": 0.044,
-   "AP mean": 0.233,
-   "AP std": 0.036,
-   "balanced acc mean": 0.551,
-   "balanced acc std": 0.033,
-   "F1 (match) mean": 0.298,
-   "F1 (match) std": 0.036,
-   "accuracy mean": 0.579,
-   "accuracy std": 0.04
-  },
-  {
-   "imputacja": "mediana",
-   "ROC AUC mean": 0.588,
-   "ROC AUC std": 0.045,
-   "AP mean": 0.233,
-   "AP std": 0.038,
-   "balanced acc mean": 0.552,
-   "balanced acc std": 0.032,
-   "F1 (match) mean": 0.301,
-   "F1 (match) std": 0.034,
-   "accuracy mean": 0.569,
-   "accuracy std": 0.038
-  },
-  {
-   "imputacja": "dominanta",
-   "ROC AUC mean": 0.587,
-   "ROC AUC std": 0.044,
-   "AP mean": 0.231,
-   "AP std": 0.035,
-   "balanced acc mean": 0.55,
-   "balanced acc std": 0.037,
-   "F1 (match) mean": 0.298,
-   "F1 (match) std": 0.037,
-   "accuracy mean": 0.573,
-   "accuracy std": 0.036
-  },
-  {
-   "imputacja": "KNN (k=5)",
-   "ROC AUC mean": 0.603,
-   "ROC AUC std": 0.042,
-   "AP mean": 0.241,
-   "AP std": 0.039,
-   "balanced acc mean": 0.561,
-   "balanced acc std": 0.033,
-   "F1 (match) mean": 0.306,
-   "F1 (match) std": 0.039,
-   "accuracy mean": 0.591,
-   "accuracy std": 0.038
-  },
-  {
-   "imputacja": "MICE",
-   "ROC AUC mean": 0.592,
-   "ROC AUC std": 0.041,
-   "AP mean": 0.237,
-   "AP std": 0.042,
-   "balanced acc mean": 0.563,
-   "balanced acc std": 0.02,
-   "F1 (match) mean": 0.309,
-   "F1 (match) std": 0.027,
-   "accuracy mean": 0.588,
-   "accuracy std": 0.033
-  },
-  {
-   "imputacja": "losowy (Dummy)",
-   "ROC AUC mean": 0.512,
-   "ROC AUC std": 0.022,
-   "AP mean": 0.181,
-   "AP std": 0.014,
-   "balanced acc mean": 0.512,
-   "balanced acc std": 0.022,
-   "F1 (match) mean": 0.195,
-   "F1 (match) std": 0.038,
-   "accuracy mean": 0.719,
-   "accuracy std": 0.013
-  }
- ],
- "las_losowy_seedy": [
-  {
-   "seed": 42,
-   "ROC AUC": 0.5522,
-   "AP": 0.2077,
-   "balanced acc": 0.4996,
-   "F1 (match)": 0.0187,
-   "accuracy": 0.8145
-  },
-  {
-   "seed": 43,
-   "ROC AUC": 0.5731,
-   "AP": 0.2186,
-   "balanced acc": 0.4935,
-   "F1 (match)": 0.0,
-   "accuracy": 0.811
-  },
-  {
-   "seed": 44,
-   "ROC AUC": 0.5553,
-   "AP": 0.2001,
-   "balanced acc": 0.5017,
-   "F1 (match)": 0.019,
-   "accuracy": 0.818
-  },
-  {
-   "seed": 45,
-   "ROC AUC": 0.5652,
-   "AP": 0.2143,
-   "balanced acc": 0.5006,
-   "F1 (match)": 0.0189,
-   "accuracy": 0.8163
-  },
-  {
-   "seed": 46,
-   "ROC AUC": 0.564,
-   "AP": 0.2101,
-   "balanced acc": 0.4974,
-   "F1 (match)": 0.0183,
-   "accuracy": 0.811
-  },
-  {
-   "seed": 47,
-   "ROC AUC": 0.5976,
-   "AP": 0.2332,
-   "balanced acc": 0.4996,
-   "F1 (match)": 0.0187,
-   "accuracy": 0.8145
-  },
-  {
-   "seed": 48,
-   "ROC AUC": 0.5754,
-   "AP": 0.2125,
-   "balanced acc": 0.4974,
-   "F1 (match)": 0.0183,
-   "accuracy": 0.811
-  },
-  {
-   "seed": 49,
-   "ROC AUC": 0.5889,
-   "AP": 0.2351,
-   "balanced acc": 0.4985,
-   "F1 (match)": 0.0185,
-   "accuracy": 0.8127
-  },
-  {
-   "seed": 50,
-   "ROC AUC": 0.5772,
-   "AP": 0.2177,
-   "balanced acc": 0.4953,
-   "F1 (match)": 0.018,
-   "accuracy": 0.8074
-  },
-  {
-   "seed": 51,
-   "ROC AUC": 0.5889,
-   "AP": 0.2347,
-   "balanced acc": 0.4925,
-   "F1 (match)": 0.0,
-   "accuracy": 0.8092
-  }
- ],
- "krzywa": [
-  {
-   "frakcja": 0.1,
-   "n_train": 260.2,
-   "train": 0.9962,
-   "walidacja": 0.5263
-  },
-  {
-   "frakcja": 0.2,
-   "n_train": 520.2,
-   "train": 0.9487,
-   "walidacja": 0.5454
-  },
-  {
-   "frakcja": 0.3,
-   "n_train": 780.0,
-   "train": 0.9019,
-   "walidacja": 0.5747
-  },
-  {
-   "frakcja": 0.4,
-   "n_train": 1039.8,
-   "train": 0.8701,
-   "walidacja": 0.5951
-  },
-  {
-   "frakcja": 0.5,
-   "n_train": 1300.2,
-   "train": 0.8486,
-   "walidacja": 0.5836
-  },
-  {
-   "frakcja": 0.6,
-   "n_train": 1560.8,
-   "train": 0.8373,
-   "walidacja": 0.5955
-  },
-  {
-   "frakcja": 0.7,
-   "n_train": 1820.6,
-   "train": 0.8245,
-   "walidacja": 0.5926
-  },
-  {
-   "frakcja": 0.8,
-   "n_train": 2080.4,
-   "train": 0.8134,
-   "walidacja": 0.5933
-  },
-  {
-   "frakcja": 0.9,
-   "n_train": 2340.4,
-   "train": 0.8078,
-   "walidacja": 0.5944
-  },
-  {
-   "frakcja": 1.0,
-   "n_train": 2600.6,
-   "train": 0.8018,
-   "walidacja": 0.5942
-  }
- ],
- "imputacja": [
-  {
-   "kolumna": "mn_sat_woman",
-   "metoda": "średnia",
-   "braki_%": 45.9,
-   "średnia_po": 1285.67,
-   "odch_std_przed": 118.44,
-   "odch_std_po": 87.1,
-   "KS_uzupełnione_vs_obserwowane": 0.566
-  },
-  {
-   "kolumna": "mn_sat_woman",
-   "metoda": "mediana",
-   "braki_%": 45.9,
-   "średnia_po": 1287.66,
-   "odch_std_przed": 118.44,
-   "odch_std_po": 87.13,
-   "KS_uzupełnione_vs_obserwowane": 0.48
-  },
-  {
-   "kolumna": "mn_sat_woman",
-   "metoda": "dominanta",
-   "braki_%": 45.9,
-   "średnia_po": 1338.15,
-   "odch_std_przed": 118.44,
-   "odch_std_po": 104.09,
-   "KS_uzupełnione_vs_obserwowane": 0.734
-  },
-  {
-   "kolumna": "mn_sat_woman",
-   "metoda": "KNN (k=5)",
-   "braki_%": 45.9,
-   "średnia_po": 1285.33,
-   "odch_std_przed": 118.44,
-   "odch_std_po": 99.35,
-   "KS_uzupełnione_vs_obserwowane": 0.247
-  },
-  {
-   "kolumna": "mn_sat_woman",
-   "metoda": "MICE",
-   "braki_%": 45.9,
-   "średnia_po": 1277.03,
-   "odch_std_przed": 118.44,
-   "odch_std_po": 111.64,
-   "KS_uzupełnione_vs_obserwowane": 0.192
-  },
-  {
-   "kolumna": "attr4_1_man",
-   "metoda": "średnia",
-   "braki_%": 16.2,
-   "średnia_po": 32.33,
-   "odch_std_przed": 15.18,
-   "odch_std_po": 13.89,
-   "KS_uzupełnione_vs_obserwowane": 0.647
-  },
-  {
-   "kolumna": "attr4_1_man",
-   "metoda": "mediana",
-   "braki_%": 16.2,
-   "średnia_po": 31.96,
-   "odch_std_przed": 15.18,
-   "odch_std_po": 13.92,
-   "KS_uzupełnione_vs_obserwowane": 0.465
-  },
-  {
-   "kolumna": "attr4_1_man",
-   "metoda": "dominanta",
-   "braki_%": 16.2,
-   "średnia_po": 31.96,
-   "odch_std_przed": 15.18,
-   "odch_std_po": 13.92,
-   "KS_uzupełnione_vs_obserwowane": 0.465
-  },
-  {
-   "kolumna": "attr4_1_man",
-   "metoda": "KNN (k=5)",
-   "braki_%": 16.2,
-   "średnia_po": 31.32,
-   "odch_std_przed": 15.18,
-   "odch_std_po": 14.31,
-   "KS_uzupełnione_vs_obserwowane": 0.309
-  },
-  {
-   "kolumna": "attr4_1_man",
-   "metoda": "MICE",
-   "braki_%": 16.2,
-   "średnia_po": 32.33,
-   "odch_std_przed": 15.18,
-   "odch_std_po": 13.89,
-   "KS_uzupełnione_vs_obserwowane": 0.647
-  },
-  {
-   "kolumna": "income_woman",
-   "metoda": "średnia",
-   "braki_%": 41.6,
-   "średnia_po": 44072.13,
-   "odch_std_przed": 18160.83,
-   "odch_std_po": 13881.08,
-   "KS_uzupełnione_vs_obserwowane": 0.56
-  },
-  {
-   "kolumna": "income_woman",
-   "metoda": "mediana",
-   "braki_%": 41.6,
-   "średnia_po": 42988.88,
-   "odch_std_przed": 18160.83,
-   "odch_std_po": 13940.39,
-   "KS_uzupełnione_vs_obserwowane": 0.497
-  },
-  {
-   "kolumna": "income_woman",
-   "metoda": "dominanta",
-   "braki_%": 41.6,
-   "średnia_po": 36311.38,
-   "odch_std_przed": 18160.83,
-   "odch_std_po": 16654.81,
-   "KS_uzupełnione_vs_obserwowane": 0.864
-  },
-  {
-   "kolumna": "income_woman",
-   "metoda": "KNN (k=5)",
-   "braki_%": 41.6,
-   "średnia_po": 44791.86,
-   "odch_std_przed": 18160.83,
-   "odch_std_po": 15168.72,
-   "KS_uzupełnione_vs_obserwowane": 0.201
-  },
-  {
-   "kolumna": "income_woman",
-   "metoda": "MICE",
-   "braki_%": 41.6,
-   "średnia_po": 42531.92,
-   "odch_std_przed": 18160.83,
-   "odch_std_po": 19762.1,
-   "KS_uzupełnione_vs_obserwowane": 0.127
-  }
- ],
- "test": [
-  {
-   "index": "regresja logistyczna",
-   "ROC AUC": 0.571,
-   "AP": 0.202,
-   "balanced acc": 0.562,
-   "F1 (match)": 0.289,
-   "accuracy": 0.528
-  },
-  {
-   "index": "losowy (Dummy)",
-   "ROC AUC": 0.482,
-   "AP": 0.153,
-   "balanced acc": 0.482,
-   "F1 (match)": 0.132,
-   "accuracy": 0.718
-  },
-  {
-   "index": "zawsze „brak matcha”",
-   "ROC AUC": 0.5,
-   "AP": 0.157,
-   "balanced acc": 0.5,
-   "F1 (match)": 0.0,
-   "accuracy": 0.843
-  }
- ],
- "usuniete_rzadkie": [
-  "expnum_woman",
-  "expnum_man",
-  "mn_sat_man",
-  "income_man"
- ],
- "duplikaty": [
-  "condtn_man",
-  "int_corr_man",
-  "samerace_man",
-  "age_man",
-  "race_man",
-  "attr1_1_man",
-  "sinc1_1_man",
-  "intel1_1_man",
-  "fun1_1_man",
-  "amb1_1_man",
-  "shar1_1_man",
-  "age_o_man",
-  "race_o_man",
-  "pf_o_att_man",
-  "pf_o_sin_man",
-  "pf_o_int_man",
-  "pf_o_fun_man",
-  "pf_o_amb_man",
-  "pf_o_sha_man"
- ]
+  "fale_rozwojowe": [
+    3,
+    5,
+    6,
+    7,
+    8,
+    10,
+    11,
+    12,
+    13,
+    17,
+    19,
+    20,
+    21
+  ],
+  "fale_walidacyjne": [
+    [
+      3,
+      17,
+      20
+    ],
+    [
+      6,
+      10,
+      13
+    ],
+    [
+      5,
+      8,
+      21
+    ],
+    [
+      12,
+      19
+    ],
+    [
+      7,
+      11
+    ],
+    [
+      11,
+      13,
+      21
+    ],
+    [
+      6,
+      12,
+      17
+    ],
+    [
+      7,
+      19,
+      20
+    ],
+    [
+      5,
+      10
+    ],
+    [
+      3,
+      8
+    ]
+  ],
+  "walidacja": [
+    {
+      "imputacja": "średnia",
+      "ROC AUC mean": 0.5437907311851464,
+      "ROC AUC std": 0.026439802022954803,
+      "AP mean": 0.2096276491468016,
+      "AP std": 0.04776223411982842,
+      "F1 (match) mean": 0.23895671839270474,
+      "F1 (match) std": 0.06240986203260617,
+      "balanced acc mean": 0.5192946227108644,
+      "balanced acc std": 0.018037173985945395,
+      "accuracy mean": 0.6031960430994732,
+      "accuracy std": 0.09709574250113207
+    },
+    {
+      "imputacja": "mediana",
+      "ROC AUC mean": 0.5417691427898832,
+      "ROC AUC std": 0.026542573158961108,
+      "AP mean": 0.20893711449723149,
+      "AP std": 0.05090715247442693,
+      "F1 (match) mean": 0.23656789252152075,
+      "F1 (match) std": 0.06976487025083146,
+      "balanced acc mean": 0.5206539938685845,
+      "balanced acc std": 0.019429434318475894,
+      "accuracy mean": 0.6086506828805762,
+      "accuracy std": 0.0985263356326066
+    },
+    {
+      "imputacja": "dominanta",
+      "ROC AUC mean": 0.5453579454082658,
+      "ROC AUC std": 0.025621723081907466,
+      "AP mean": 0.2102701959150346,
+      "AP std": 0.04817109267944339,
+      "F1 (match) mean": 0.24283298851196106,
+      "F1 (match) std": 0.05794685373990883,
+      "balanced acc mean": 0.5221044752031092,
+      "balanced acc std": 0.017785022047537426,
+      "accuracy mean": 0.6040069860238616,
+      "accuracy std": 0.10297944092101881
+    },
+    {
+      "imputacja": "KNN (k=5)",
+      "ROC AUC mean": 0.5575215631354207,
+      "ROC AUC std": 0.03465642604987844,
+      "AP mean": 0.218402269493896,
+      "AP std": 0.05961863515264005,
+      "F1 (match) mean": 0.2583828774346615,
+      "F1 (match) std": 0.0519457334660731,
+      "balanced acc mean": 0.5277254825073402,
+      "balanced acc std": 0.031021236329418802,
+      "accuracy mean": 0.5843748450313111,
+      "accuracy std": 0.07244464935002295
+    },
+    {
+      "imputacja": "MICE",
+      "ROC AUC mean": 0.5357549333048045,
+      "ROC AUC std": 0.034304093964836656,
+      "AP mean": 0.2091368343601646,
+      "AP std": 0.052206009749337035,
+      "F1 (match) mean": 0.23569342465397644,
+      "F1 (match) std": 0.06650187792316754,
+      "balanced acc mean": 0.5174735285403013,
+      "balanced acc std": 0.030222008419245286,
+      "accuracy mean": 0.6089363521179163,
+      "accuracy std": 0.10044523983160385
+    },
+    {
+      "imputacja": "losowy (Dummy)",
+      "ROC AUC mean": 0.4955581668511308,
+      "ROC AUC std": 0.02786701305779092,
+      "AP mean": 0.16605361682748382,
+      "AP std": 0.03409129524332302,
+      "F1 (match) mean": 0.15367388151208544,
+      "F1 (match) std": 0.05278581074257197,
+      "balanced acc mean": 0.4955581668511308,
+      "balanced acc std": 0.027867013057790935,
+      "accuracy mean": 0.7257489766521303,
+      "accuracy std": 0.01825719263135871
+    }
+  ],
+  "podzialy": [
+    {
+      "imputacja": "średnia",
+      "podział": 1,
+      "ROC AUC": 0.5557539682539683,
+      "AP": 0.20109803607142837,
+      "balanced acc": 0.49702380952380953,
+      "F1 (match)": 0.1935483870967742,
+      "accuracy": 0.6453900709219859
+    },
+    {
+      "imputacja": "mediana",
+      "podział": 1,
+      "ROC AUC": 0.5525793650793651,
+      "AP": 0.1990684669251237,
+      "balanced acc": 0.5032738095238095,
+      "F1 (match)": 0.19834710743801653,
+      "accuracy": 0.6560283687943262
+    },
+    {
+      "imputacja": "dominanta",
+      "podział": 1,
+      "ROC AUC": 0.5564484126984127,
+      "AP": 0.20137328833719287,
+      "balanced acc": 0.4976190476190476,
+      "F1 (match)": 0.18803418803418803,
+      "accuracy": 0.6631205673758865
+    },
+    {
+      "imputacja": "KNN (k=5)",
+      "podział": 1,
+      "ROC AUC": 0.5532738095238096,
+      "AP": 0.19045395988439281,
+      "balanced acc": 0.49702380952380953,
+      "F1 (match)": 0.1935483870967742,
+      "accuracy": 0.6453900709219859
+    },
+    {
+      "imputacja": "MICE",
+      "podział": 1,
+      "ROC AUC": 0.5363095238095238,
+      "AP": 0.19168439029957632,
+      "balanced acc": 0.5297619047619048,
+      "F1 (match)": 0.22608695652173913,
+      "accuracy": 0.6843971631205674
+    },
+    {
+      "imputacja": "losowy (Dummy)",
+      "podział": 1,
+      "ROC AUC": 0.48184523809523805,
+      "AP": 0.1451522858383475,
+      "balanced acc": 0.48184523809523805,
+      "F1 (match)": 0.13186813186813187,
+      "accuracy": 0.7198581560283688
+    },
+    {
+      "imputacja": "średnia",
+      "podział": 2,
+      "ROC AUC": 0.5196180555555555,
+      "AP": 0.20188733317766772,
+      "balanced acc": 0.5149305555555556,
+      "F1 (match)": 0.2549019607843137,
+      "accuracy": 0.6122448979591837
+    },
+    {
+      "imputacja": "mediana",
+      "podział": 2,
+      "ROC AUC": 0.5071180555555556,
+      "AP": 0.19246119493162334,
+      "balanced acc": 0.5045138888888889,
+      "F1 (match)": 0.2247191011235955,
+      "accuracy": 0.6479591836734694
+    },
+    {
+      "imputacja": "dominanta",
+      "podział": 2,
+      "ROC AUC": 0.5178819444444444,
+      "AP": 0.19524441387871783,
+      "balanced acc": 0.5260416666666666,
+      "F1 (match)": 0.25806451612903225,
+      "accuracy": 0.6479591836734694
+    },
+    {
+      "imputacja": "KNN (k=5)",
+      "podział": 2,
+      "ROC AUC": 0.5185763888888888,
+      "AP": 0.2150473205617061,
+      "balanced acc": 0.5055555555555555,
+      "F1 (match)": 0.24761904761904763,
+      "accuracy": 0.5969387755102041
+    },
+    {
+      "imputacja": "MICE",
+      "podział": 2,
+      "ROC AUC": 0.47760416666666666,
+      "AP": 0.1903422134604022,
+      "balanced acc": 0.4607638888888889,
+      "F1 (match)": 0.1941747572815534,
+      "accuracy": 0.576530612244898
+    },
+    {
+      "imputacja": "losowy (Dummy)",
+      "podział": 2,
+      "ROC AUC": 0.5284722222222222,
+      "AP": 0.19489404957385256,
+      "balanced acc": 0.5284722222222222,
+      "F1 (match)": 0.2153846153846154,
+      "accuracy": 0.7397959183673469
+    },
+    {
+      "imputacja": "średnia",
+      "podział": 3,
+      "ROC AUC": 0.5935644248032039,
+      "AP": 0.2931614110239209,
+      "balanced acc": 0.5546502171277754,
+      "F1 (match)": 0.29797979797979796,
+      "accuracy": 0.5875370919881305
+    },
+    {
+      "imputacja": "mediana",
+      "podział": 3,
+      "ROC AUC": 0.5962190612100846,
+      "AP": 0.2851075082197572,
+      "balanced acc": 0.5566987371296168,
+      "F1 (match)": 0.30170316301703165,
+      "accuracy": 0.5741839762611276
+    },
+    {
+      "imputacja": "dominanta",
+      "podział": 3,
+      "ROC AUC": 0.599088523684574,
+      "AP": 0.2739279052433145,
+      "balanced acc": 0.5537525510595529,
+      "F1 (match)": 0.2972292191435768,
+      "accuracy": 0.586053412462908
+    },
+    {
+      "imputacja": "KNN (k=5)",
+      "podział": 3,
+      "ROC AUC": 0.6252666144946217,
+      "AP": 0.3095039079065186,
+      "balanced acc": 0.604060212677807,
+      "F1 (match)": 0.34615384615384615,
+      "accuracy": 0.6468842729970327
+    },
+    {
+      "imputacja": "MICE",
+      "podział": 3,
+      "ROC AUC": 0.5941168346913409,
+      "AP": 0.2850594278728874,
+      "balanced acc": 0.5802145191732265,
+      "F1 (match)": 0.3202247191011236,
+      "accuracy": 0.6409495548961425
+    },
+    {
+      "imputacja": "losowy (Dummy)",
+      "podział": 3,
+      "ROC AUC": 0.5201936503552302,
+      "AP": 0.180569216474261,
+      "balanced acc": 0.5201936503552302,
+      "F1 (match)": 0.2026431718061674,
+      "accuracy": 0.7314540059347181
+    },
+    {
+      "imputacja": "średnia",
+      "podział": 4,
+      "ROC AUC": 0.5483043602165859,
+      "AP": 0.17288676803483494,
+      "balanced acc": 0.5124204426712263,
+      "F1 (match)": 0.22627737226277372,
+      "accuracy": 0.49643705463182897
+    },
+    {
+      "imputacja": "mediana",
+      "podział": 4,
+      "ROC AUC": 0.5429847059941104,
+      "AP": 0.16680036848834023,
+      "balanced acc": 0.5151752636078655,
+      "F1 (match)": 0.22794117647058823,
+      "accuracy": 0.501187648456057
+    },
+    {
+      "imputacja": "dominanta",
+      "podział": 4,
+      "ROC AUC": 0.5488268262562933,
+      "AP": 0.17628107766978793,
+      "balanced acc": 0.5086444381115227,
+      "F1 (match)": 0.22535211267605634,
+      "accuracy": 0.47743467933491684
+    },
+    {
+      "imputacja": "KNN (k=5)",
+      "podział": 4,
+      "ROC AUC": 0.5877267977581457,
+      "AP": 0.19029349510640112,
+      "balanced acc": 0.5393036952598081,
+      "F1 (match)": 0.24535315985130113,
+      "accuracy": 0.517814726840855
+    },
+    {
+      "imputacja": "MICE",
+      "podział": 4,
+      "ROC AUC": 0.5519141255818372,
+      "AP": 0.18010203663416902,
+      "balanced acc": 0.5237959532630379,
+      "F1 (match)": 0.23443223443223443,
+      "accuracy": 0.503562945368171
+    },
+    {
+      "imputacja": "losowy (Dummy)",
+      "podział": 4,
+      "ROC AUC": 0.49631898926569773,
+      "AP": 0.13692707404855628,
+      "balanced acc": 0.49631898926569773,
+      "F1 (match)": 0.14285714285714285,
+      "accuracy": 0.7434679334916865
+    },
+    {
+      "imputacja": "średnia",
+      "podział": 5,
+      "ROC AUC": 0.5369713290036433,
+      "AP": 0.17140984004031745,
+      "balanced acc": 0.5179550134642801,
+      "F1 (match)": 0.2419753086419753,
+      "accuracy": 0.5595408895265424
+    },
+    {
+      "imputacja": "mediana",
+      "podział": 5,
+      "ROC AUC": 0.531918263899889,
+      "AP": 0.16728646667080752,
+      "balanced acc": 0.5060668461904008,
+      "F1 (match)": 0.2315270935960591,
+      "accuracy": 0.5523672883787661
+    },
+    {
+      "imputacja": "dominanta",
+      "podział": 5,
+      "ROC AUC": 0.527403769998416,
+      "AP": 0.17086373583031023,
+      "balanced acc": 0.5073736733724061,
+      "F1 (match)": 0.2358490566037736,
+      "accuracy": 0.5351506456241033
+    },
+    {
+      "imputacja": "KNN (k=5)",
+      "podział": 5,
+      "ROC AUC": 0.547140820529067,
+      "AP": 0.1798633286507134,
+      "balanced acc": 0.5252178045303342,
+      "F1 (match)": 0.2517482517482518,
+      "accuracy": 0.539454806312769
+    },
+    {
+      "imputacja": "MICE",
+      "podział": 5,
+      "ROC AUC": 0.5310470457785522,
+      "AP": 0.16272854964576922,
+      "balanced acc": 0.5149532710280373,
+      "F1 (match)": 0.2365038560411311,
+      "accuracy": 0.5738880918220947
+    },
+    {
+      "imputacja": "losowy (Dummy)",
+      "podział": 5,
+      "ROC AUC": 0.4845002376049422,
+      "AP": 0.15012187955285555,
+      "balanced acc": 0.4845002376049422,
+      "F1 (match)": 0.13452914798206278,
+      "accuracy": 0.7230989956958394
+    },
+    {
+      "imputacja": "średnia",
+      "podział": 6,
+      "ROC AUC": 0.5283283527474538,
+      "AP": 0.16770085845657118,
+      "balanced acc": 0.4981703970238458,
+      "F1 (match)": 0.12213740458015267,
+      "accuracy": 0.7733990147783252
+    },
+    {
+      "imputacja": "mediana",
+      "podział": 6,
+      "ROC AUC": 0.531080380557419,
+      "AP": 0.17280069016832017,
+      "balanced acc": 0.49988946148685737,
+      "F1 (match)": 0.1087866108786611,
+      "accuracy": 0.7901477832512315
+    },
+    {
+      "imputacja": "dominanta",
+      "podział": 6,
+      "ROC AUC": 0.5278023418918095,
+      "AP": 0.16873727311398995,
+      "balanced acc": 0.5175146368238093,
+      "F1 (match)": 0.16030534351145037,
+      "accuracy": 0.7832512315270936
+    },
+    {
+      "imputacja": "KNN (k=5)",
+      "podział": 6,
+      "ROC AUC": 0.5248673537842288,
+      "AP": 0.15400959086125865,
+      "balanced acc": 0.5018029212660853,
+      "F1 (match)": 0.22792937399678972,
+      "accuracy": 0.5261083743842364
+    },
+    {
+      "imputacja": "MICE",
+      "podział": 6,
+      "ROC AUC": 0.5531270964200768,
+      "AP": 0.16460430667790218,
+      "balanced acc": 0.49605873025553454,
+      "F1 (match)": 0.12903225806451613,
+      "accuracy": 0.7605911330049261
+    },
+    {
+      "imputacja": "losowy (Dummy)",
+      "podział": 6,
+      "ROC AUC": 0.522599408428371,
+      "AP": 0.15684496802350706,
+      "balanced acc": 0.522599408428371,
+      "F1 (match)": 0.19375,
+      "accuracy": 0.7458128078817734
+    },
+    {
+      "imputacja": "średnia",
+      "podział": 7,
+      "ROC AUC": 0.5683601286173633,
+      "AP": 0.20189753943540162,
+      "balanced acc": 0.5244372990353697,
+      "F1 (match)": 0.18691588785046728,
+      "accuracy": 0.7590027700831025
+    },
+    {
+      "imputacja": "mediana",
+      "podział": 7,
+      "ROC AUC": 0.5654662379421221,
+      "AP": 0.2038100492798409,
+      "balanced acc": 0.5163987138263666,
+      "F1 (match)": 0.17857142857142858,
+      "accuracy": 0.7451523545706371
+    },
+    {
+      "imputacja": "dominanta",
+      "podział": 7,
+      "ROC AUC": 0.5578778135048231,
+      "AP": 0.20474444078990559,
+      "balanced acc": 0.5131832797427652,
+      "F1 (match)": 0.17543859649122806,
+      "accuracy": 0.739612188365651
+    },
+    {
+      "imputacja": "KNN (k=5)",
+      "podział": 7,
+      "ROC AUC": 0.5779421221864952,
+      "AP": 0.1830194963619122,
+      "balanced acc": 0.5383601286173634,
+      "F1 (match)": 0.21666666666666667,
+      "accuracy": 0.739612188365651
+    },
+    {
+      "imputacja": "MICE",
+      "podział": 7,
+      "ROC AUC": 0.5511897106109325,
+      "AP": 0.20143992249653642,
+      "balanced acc": 0.5140836012861736,
+      "F1 (match)": 0.16161616161616163,
+      "accuracy": 0.7700831024930748
+    },
+    {
+      "imputacja": "losowy (Dummy)",
+      "podział": 7,
+      "ROC AUC": 0.4580064308681672,
+      "AP": 0.13324200453286325,
+      "balanced acc": 0.45800643086816717,
+      "F1 (match)": 0.0761904761904762,
+      "accuracy": 0.7313019390581718
+    },
+    {
+      "imputacja": "średnia",
+      "podział": 8,
+      "ROC AUC": 0.5600590921300027,
+      "AP": 0.19385455485132688,
+      "balanced acc": 0.5437684662906259,
+      "F1 (match)": 0.2807017543859649,
+      "accuracy": 0.5296367112810707
+    },
+    {
+      "imputacja": "mediana",
+      "podział": 8,
+      "ROC AUC": 0.5528337362342196,
+      "AP": 0.18827571284695613,
+      "balanced acc": 0.5464007520816546,
+      "F1 (match)": 0.2840909090909091,
+      "accuracy": 0.5181644359464627
+    },
+    {
+      "imputacja": "dominanta",
+      "podział": 8,
+      "ROC AUC": 0.547730325006715,
+      "AP": 0.1789985876798235,
+      "balanced acc": 0.5325275315605694,
+      "F1 (match)": 0.2737430167597765,
+      "accuracy": 0.502868068833652
+    },
+    {
+      "imputacja": "KNN (k=5)",
+      "podział": 8,
+      "ROC AUC": 0.5814396991673382,
+      "AP": 0.22342430847383343,
+      "balanced acc": 0.5335885038947086,
+      "F1 (match)": 0.267515923566879,
+      "accuracy": 0.5602294455066922
+    },
+    {
+      "imputacja": "MICE",
+      "podział": 8,
+      "ROC AUC": 0.5528605962933119,
+      "AP": 0.2022396976802289,
+      "balanced acc": 0.5341122750470051,
+      "F1 (match)": 0.2710843373493976,
+      "accuracy": 0.5372848948374761
+    },
+    {
+      "imputacja": "losowy (Dummy)",
+      "podział": 8,
+      "ROC AUC": 0.5155251141552512,
+      "AP": 0.1673817578215284,
+      "balanced acc": 0.5155251141552512,
+      "F1 (match)": 0.19318181818181818,
+      "accuracy": 0.7284894837476099
+    },
+    {
+      "imputacja": "średnia",
+      "podział": 9,
+      "ROC AUC": 0.5073827980804725,
+      "AP": 0.3003657466559568,
+      "balanced acc": 0.5138427464008859,
+      "F1 (match)": 0.34375,
+      "accuracy": 0.5087719298245614
+    },
+    {
+      "imputacja": "mediana",
+      "podział": 9,
+      "ROC AUC": 0.5116279069767442,
+      "AP": 0.31724034199236967,
+      "balanced acc": 0.533499446290144,
+      "F1 (match)": 0.36220472440944884,
+      "accuracy": 0.5263157894736842
+    },
+    {
+      "imputacja": "dominanta",
+      "podział": 9,
+      "ROC AUC": 0.5114433370247323,
+      "AP": 0.3153284323384878,
+      "balanced acc": 0.517718715393134,
+      "F1 (match)": 0.3464566929133858,
+      "accuracy": 0.5146198830409356
+    },
+    {
+      "imputacja": "KNN (k=5)",
+      "podział": 9,
+      "ROC AUC": 0.5251015134736066,
+      "AP": 0.3400452688922525,
+      "balanced acc": 0.5254706533776301,
+      "F1 (match)": 0.352,
+      "accuracy": 0.5263157894736842
+    },
+    {
+      "imputacja": "MICE",
+      "podział": 9,
+      "ROC AUC": 0.485234403839055,
+      "AP": 0.3218448601778505,
+      "balanced acc": 0.5141196013289037,
+      "F1 (match)": 0.3484848484848485,
+      "accuracy": 0.49707602339181284
+    },
+    {
+      "imputacja": "losowy (Dummy)",
+      "podział": 9,
+      "ROC AUC": 0.5016611295681063,
+      "AP": 0.24624060150375943,
+      "balanced acc": 0.5016611295681063,
+      "F1 (match)": 0.18181818181818182,
+      "accuracy": 0.6842105263157895
+    },
+    {
+      "imputacja": "średnia",
+      "podział": 10,
+      "ROC AUC": 0.5195648024432143,
+      "AP": 0.19201440372059037,
+      "balanced acc": 0.51574728001527,
+      "F1 (match)": 0.2413793103448276,
+      "accuracy": 0.56
+    },
+    {
+      "imputacja": "mediana",
+      "podział": 10,
+      "ROC AUC": 0.5258637144493223,
+      "AP": 0.1965203454491759,
+      "balanced acc": 0.5246230196602405,
+      "F1 (match)": 0.24778761061946902,
+      "accuracy": 0.575
+    },
+    {
+      "imputacja": "dominanta",
+      "podział": 10,
+      "ROC AUC": 0.5590761595724374,
+      "AP": 0.21720280426881589,
+      "balanced acc": 0.5466692116816186,
+      "F1 (match)": 0.26785714285714285,
+      "accuracy": 0.59
+    },
+    {
+      "imputacja": "KNN (k=5)",
+      "podział": 10,
+      "ROC AUC": 0.5338805115480053,
+      "AP": 0.19836201823997085,
+      "balanced acc": 0.5068715403702997,
+      "F1 (match)": 0.23529411764705882,
+      "accuracy": 0.545
+    },
+    {
+      "imputacja": "MICE",
+      "podział": 10,
+      "ROC AUC": 0.5241458293567475,
+      "AP": 0.19132293865632383,
+      "balanced acc": 0.5068715403702997,
+      "F1 (match)": 0.23529411764705882,
+      "accuracy": 0.545
+    },
+    {
+      "imputacja": "losowy (Dummy)",
+      "podział": 10,
+      "ROC AUC": 0.44645924794808167,
+      "AP": 0.14916233090530698,
+      "balanced acc": 0.44645924794808167,
+      "F1 (match)": 0.06451612903225806,
+      "accuracy": 0.71
+    }
+  ],
+  "las_losowy_seedy": [
+    {
+      "seed": 42,
+      "ROC AUC": 0.560218253968254,
+      "AP": 0.16002546963141548,
+      "balanced acc": 0.48541666666666666,
+      "F1 (match)": 0.0,
+      "accuracy": 0.8262411347517731
+    },
+    {
+      "seed": 43,
+      "ROC AUC": 0.5232142857142857,
+      "AP": 0.15175103202026774,
+      "balanced acc": 0.48125,
+      "F1 (match)": 0.0,
+      "accuracy": 0.8191489361702128
+    },
+    {
+      "seed": 44,
+      "ROC AUC": 0.5506944444444444,
+      "AP": 0.16183873121464104,
+      "balanced acc": 0.4895833333333333,
+      "F1 (match)": 0.0,
+      "accuracy": 0.8333333333333334
+    },
+    {
+      "seed": 45,
+      "ROC AUC": 0.5194444444444444,
+      "AP": 0.1506660804807654,
+      "balanced acc": 0.4895833333333333,
+      "F1 (match)": 0.0,
+      "accuracy": 0.8333333333333334
+    },
+    {
+      "seed": 46,
+      "ROC AUC": 0.5497519841269841,
+      "AP": 0.15485954348652736,
+      "balanced acc": 0.4875,
+      "F1 (match)": 0.0,
+      "accuracy": 0.8297872340425532
+    },
+    {
+      "seed": 47,
+      "ROC AUC": 0.5036706349206349,
+      "AP": 0.14580465467442336,
+      "balanced acc": 0.4791666666666667,
+      "F1 (match)": 0.0,
+      "accuracy": 0.8156028368794326
+    },
+    {
+      "seed": 48,
+      "ROC AUC": 0.5469246031746032,
+      "AP": 0.16200334947657638,
+      "balanced acc": 0.4875,
+      "F1 (match)": 0.0,
+      "accuracy": 0.8297872340425532
+    },
+    {
+      "seed": 49,
+      "ROC AUC": 0.5460317460317461,
+      "AP": 0.1572353868251087,
+      "balanced acc": 0.48541666666666666,
+      "F1 (match)": 0.0,
+      "accuracy": 0.8262411347517731
+    },
+    {
+      "seed": 50,
+      "ROC AUC": 0.546329365079365,
+      "AP": 0.15760015220404158,
+      "balanced acc": 0.4875,
+      "F1 (match)": 0.0,
+      "accuracy": 0.8297872340425532
+    },
+    {
+      "seed": 51,
+      "ROC AUC": 0.5543650793650794,
+      "AP": 0.16094664987171758,
+      "balanced acc": 0.4973214285714286,
+      "F1 (match)": 0.04,
+      "accuracy": 0.8297872340425532
+    }
+  ],
+  "krzywa": [
+    {
+      "frakcja": 0.1,
+      "n_train": 181.6,
+      "train": 0.997892553435571,
+      "walidacja": 0.5590557352270557
+    },
+    {
+      "frakcja": 0.2,
+      "n_train": 363.3,
+      "train": 0.9797212790293534,
+      "walidacja": 0.5721427903754984
+    },
+    {
+      "frakcja": 0.3,
+      "n_train": 544.7,
+      "train": 0.952395205621503,
+      "walidacja": 0.5618574174122809
+    },
+    {
+      "frakcja": 0.4,
+      "n_train": 726.4,
+      "train": 0.923156810131827,
+      "walidacja": 0.5599429336892563
+    },
+    {
+      "frakcja": 0.5,
+      "n_train": 908.0,
+      "train": 0.8981221902061755,
+      "walidacja": 0.5658412830959798
+    },
+    {
+      "frakcja": 0.6,
+      "n_train": 1089.6,
+      "train": 0.8794441653281495,
+      "walidacja": 0.5646952836551592
+    },
+    {
+      "frakcja": 0.7,
+      "n_train": 1271.2,
+      "train": 0.8607769906275744,
+      "walidacja": 0.5535508888117185
+    },
+    {
+      "frakcja": 0.8,
+      "n_train": 1452.7,
+      "train": 0.8522172706990443,
+      "walidacja": 0.547850894109792
+    },
+    {
+      "frakcja": 0.9,
+      "n_train": 1634.5,
+      "train": 0.8415386364622082,
+      "walidacja": 0.5393927079295724
+    },
+    {
+      "frakcja": 1.0,
+      "n_train": 1816.0,
+      "train": 0.8352528810359034,
+      "walidacja": 0.5417691427898832
+    }
+  ],
+  "imputacja": [
+    {
+      "kolumna": "income_woman",
+      "metoda": "średnia",
+      "braki [%]": 42.807,
+      "średnia po": 44524.868,
+      "SD przed": 18176.808,
+      "SD po": 13743.832,
+      "KS": 0.563
+    },
+    {
+      "kolumna": "income_woman",
+      "metoda": "mediana",
+      "braki [%]": 42.807,
+      "średnia po": 43097.744,
+      "SD przed": 18176.808,
+      "SD po": 13842.523,
+      "KS": 0.502
+    },
+    {
+      "kolumna": "income_woman",
+      "metoda": "dominanta",
+      "braki [%]": 42.807,
+      "średnia po": 50636.457,
+      "SD przed": 18176.808,
+      "SD po": 15453.882,
+      "KS": 0.812
+    },
+    {
+      "kolumna": "income_woman",
+      "metoda": "KNN (k=5)",
+      "braki [%]": 42.807,
+      "średnia po": 43332.983,
+      "SD przed": 18176.808,
+      "SD po": 15367.615,
+      "KS": 0.262
+    },
+    {
+      "kolumna": "income_woman",
+      "metoda": "MICE",
+      "braki [%]": 42.807,
+      "średnia po": 42921.36,
+      "SD przed": 18176.808,
+      "SD po": 13869.001,
+      "KS": 0.509
+    },
+    {
+      "kolumna": "mn_sat_woman",
+      "metoda": "średnia",
+      "braki [%]": 43.209,
+      "średnia po": 1302.516,
+      "SD przed": 114.007,
+      "SD po": 85.899,
+      "KS": 0.524
+    },
+    {
+      "kolumna": "mn_sat_woman",
+      "metoda": "mediana",
+      "braki [%]": 43.209,
+      "średnia po": 1305.75,
+      "SD przed": 114.007,
+      "SD po": 85.979,
+      "KS": 0.497
+    },
+    {
+      "kolumna": "mn_sat_woman",
+      "metoda": "dominanta",
+      "braki [%]": 43.209,
+      "średnia po": 1344.638,
+      "SD przed": 114.007,
+      "SD po": 98.548,
+      "KS": 0.663
+    },
+    {
+      "kolumna": "mn_sat_woman",
+      "metoda": "KNN (k=5)",
+      "braki [%]": 43.209,
+      "średnia po": 1306.18,
+      "SD przed": 114.007,
+      "SD po": 105.062,
+      "KS": 0.273
+    },
+    {
+      "kolumna": "mn_sat_woman",
+      "metoda": "MICE",
+      "braki [%]": 43.209,
+      "średnia po": 1298.948,
+      "SD przed": 114.007,
+      "SD po": 88.014,
+      "KS": 0.448
+    },
+    {
+      "kolumna": "attr4_1_man",
+      "metoda": "średnia",
+      "braki [%]": 5.533,
+      "średnia po": 30.811,
+      "SD przed": 13.659,
+      "SD po": 13.275,
+      "KS": 0.704
+    },
+    {
+      "kolumna": "attr4_1_man",
+      "metoda": "mediana",
+      "braki [%]": 5.533,
+      "średnia po": 30.663,
+      "SD przed": 13.659,
+      "SD po": 13.289,
+      "KS": 0.496
+    },
+    {
+      "kolumna": "attr4_1_man",
+      "metoda": "dominanta",
+      "braki [%]": 5.533,
+      "średnia po": 30.766,
+      "SD przed": 13.659,
+      "SD po": 13.277,
+      "KS": 0.51
+    },
+    {
+      "kolumna": "attr4_1_man",
+      "metoda": "KNN (k=5)",
+      "braki [%]": 5.533,
+      "średnia po": 30.563,
+      "SD przed": 13.659,
+      "SD po": 13.361,
+      "KS": 0.264
+    },
+    {
+      "kolumna": "attr4_1_man",
+      "metoda": "MICE",
+      "braki [%]": 5.533,
+      "średnia po": 30.811,
+      "SD przed": 13.659,
+      "SD po": 13.275,
+      "KS": 0.704
+    }
+  ],
+  "usuniete_rzadkie": [
+    "expnum_woman",
+    "expnum_man",
+    "mn_sat_man",
+    "income_man"
+  ],
+  "duplikaty": [
+    "condtn_man",
+    "int_corr_man",
+    "samerace_man",
+    "age_o_woman",
+    "race_o_woman",
+    "pf_o_att_woman",
+    "pf_o_sin_woman",
+    "pf_o_int_woman",
+    "pf_o_fun_woman",
+    "pf_o_amb_woman",
+    "pf_o_sha_woman",
+    "age_o_man",
+    "race_o_man",
+    "pf_o_att_man",
+    "pf_o_sin_man",
+    "pf_o_int_man",
+    "pf_o_fun_man",
+    "pf_o_amb_man",
+    "pf_o_sha_man"
+  ]
 }
