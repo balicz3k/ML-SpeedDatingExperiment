@@ -33,6 +33,7 @@
 \input{wyniki.tex}
 \input{wyniki_etap2_modele.tex}
 \input{wyniki_etap2_strojenie.tex}
+\input{wyniki_kontrole.tex}
 \newcommand{\TematProjektu}{Speed Dating -- czy będzie obustronna sympatia?}
 \newcommand{\TypZadania}{klasyfikacja binarna (match / brak matcha)}
 
@@ -74,6 +75,8 @@ osób chciało spotkać się ponownie z~rozmówcą, który odwzajemnia ich zaint
 moment -- przed rozmową; cechy -- ankiety obu osób z~zapisu (wiek, rasa, kierunek
 studiów, zainteresowania, czego szukają u~partnera) i~informacje o~wydarzeniu;
 cel -- \texttt{match} = 1, gdy obie osoby powiedziały ,,tak''.
+Wśród informacji o~wydarzeniu jest numer rozmowy (\texttt{order}). Zakładam więc,
+że harmonogram powstaje przed predykcją. Model LR~22 nie używa tej kolumny.
 
 \subsection{Kryterium użyteczności}
 Jeżeli zawsze odpowiem ,,brak matcha'', uzyskam na teście accuracy \NoAccuracy{},
@@ -200,8 +203,8 @@ rzadkiej klasie). Accuracy podaję tylko informacyjnie. W~etapie~2 dochodzi
 informacji o~partnerze lub wydarzeniu; zachowuję własne odpowiedzi obu osób,
 dodaję różnicę wieku i~zgodność kierunku studiów. Zostają 123 cechy;
 \item przeliczenie odpowiedzi punktowych na udziały (100 pkt);
-\item cechy liczbowe: uzupełnienie braków, standaryzacja (dochód i~czesne przed
-standaryzacją logarytmuję);
+\item cechy liczbowe: uzupełnienie braków, standaryzacja (dochód, czesne i~medianę SAT
+uczelni przed standaryzacją logarytmuję);
 \item cechy nominalne: uzupełnienie najczęstszą wartością, one-hot.
 \end{enumerate}
 
@@ -245,6 +248,13 @@ Las losowy uruchomiony z~10 różnymi ziarnami na jednym podziale zmieniał się
 \CurveFirst, a~przy 100\% \CurveLast. Przy pełnym zbiorze AUC na części uczącej
 wynosi \CurveTrainLast. Więcej spotkań tych samych osób nie poprawiło rankingu
 na innych falach.
+
+Ta krzywa losuje wiersze, więc nawet mała próba zawiera większość osób. Dlatego
+sprawdziłem też dokładanie \textbf{całych fal}, czyli nowych osób. Przy przejściu
+z~2 do 10 fal AUC regresji bazowej rośnie z~\WavesBaseFirst{} do \WavesBaseLast,
+a~LR~22 (mała regresja z~sekcji~\ref{sec:modele}) z~\WavesShortFirst{}
+do \WavesShortLast. Każdy punkt to średnia z~10 podziałów i~4 losowań fal.
+Nowe wydarzenia mogą więc pomagać bardziej niż kolejne rozmowy tych samych osób.
 
 \begin{figure}[H]
 \centering

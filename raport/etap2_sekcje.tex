@@ -8,11 +8,27 @@ Tabela~\ref{tab:modele} pokazuje wyniki. Najwyższe średnie ROC AUC ma
 \textbf{\BestModel}: różnica względem regresji bazowej wynosi średnio \GainMean{}
 i~występuje w~\GainWins{} z~10 podziałów. Odchylenie między podziałami jest
 większe niż ta różnica, więc kolejność modeli nie jest pewna.
-LR~22 korzysta z~22 cech i~silnej regularyzacji ($C=0{,}01$). Na części uczącej
+Dla LR~22 przedział 95\% różnicy z~poprawką na zależne podziały~\cite{nadeau2003}
+sięga od $-$0,038 do 0,163, czyli obejmuje zero.
+LR~22 korzysta z~22 cech i~silnej regularyzacji ($C=0{,}01$). Lista cech
+jest stała, ale projekt nie zawiera zapisu, jak ją wybrano. Pojawiła się dopiero
+w~poprawionej wersji, po pierwszej ocenie innych modeli na teście. Nie można więc
+wykazać, że powstała niezależnie od testu.
+Na części uczącej
 ma AUC \ShortTrainAuc, wyraźnie mniej niż las.
 Kolumna ,,AUC uczenie'' pokazuje, które modele zapamiętują część uczącą.
 F1 przy progu 0,5 wynosi 0 dla LR~22, bo jej wyniki rzadko przekraczają 0,5.
 Dlatego porównuję ranking: ROC AUC, AP i~precision@k.
+
+\textbf{Baseline ma za słabą regularyzację.} Po końcowej ocenie sprawdziłem
+na tych samych 13 falach cztery wartości $C$ (tabela~\ref{tab:regularyzacja}).
+Na pełnych 123 cechach sama zmiana $C$ z~1 na 0,001 podnosi AUC z~\FullWeakAuc{}
+do \FullStrongAuc, prawie do poziomu LR~22. Przewaga małego modelu wynika więc
+w~dużej części z~ograniczenia swobody modelu, a~nie z~wyjątkowych cech.
+Wartość 0,001 leży na brzegu siatki i~wybrałem ją na tych samych podziałach,
+więc nie jest to nowy finalista. Wybór i~wyniki testu zostają bez zmian.
+
+\input{tab_regularyzacja.tex}
 
 Modele z~losowością powtórzyłem na kilku ziarnach. Największe odchylenie średniego
 ROC AUC między ziarnami wynosi \SeedStdMax{} (\SeedStdModel).
@@ -47,7 +63,12 @@ Dla każdej pary modeli liczę wspólne fałszywe alarmy i~wspólne przeoczenia,
 korelację Spearmana wyników, Q-statystykę Yule'a oraz kappę Cohena.
 Średnia korelacja wynosi \SpearmanMean, Q-statystyka \QMean, a~kappa \KappaMean.
 Na \AllWrong\% spotkań mylą się wszystkie porównane modele naraz.
-Wspólne błędy oznaczają, że zespół nie ma wielu niezależnych poprawek do uśrednienia.
+Tych liczb nie wolno czytać bez punktu odniesienia. Na \WaveBudget{} miejsc przypada
+360 matchy, więc każdy model musi pominąć co najmniej 134 z~nich. Dziesięć losowych,
+niezależnych list tej samej długości dałoby oczekiwane $Q\approx0{,}84$
+i~około 5,6\% spotkań z~błędem wszystkich naraz. Wysokie Q wynika więc głównie
+z~limitu miejsc. Lepiej czytać kappę, która dla losowych list wynosi około 0:
+listy modeli są podobne bardziej niż przypadkowe, ale dalekie od identycznych.
 
 \begin{figure}[H]
 \centering
@@ -69,6 +90,12 @@ Dla par różnej rasy jest to \RaceDiffAucBase{} i~\RaceDiffAucBest.
 Na fali~20, przy 42 parach, baseline ma AUC 0,724, a~LR~22 ma 0,416.
 To opis trudności grup, nie dowód, że rasa albo fala powodują decyzję.
 
+Rasa jest też cechą wejściową modeli, a~to cecha wrażliwa. Model uczy się dawnych
+decyzji uczestników, więc może powielać ich uprzedzenia i~rzadziej proponować
+spotkania osobom z~niektórych grup. Podobne AUC w~grupach tego ryzyka nie wyklucza.
+Przed użyciem w~praktyce trzeba by porównać wyniki bez tej cechy i~udział zaproszeń
+w~każdej grupie. Tego tutaj nie sprawdzam.
+
 \input{tab_grupy.tex}
 
 \begin{figure*}[t]
@@ -88,6 +115,14 @@ Pełny zestaw ma \NAllFeatures{} kolumn po kodowaniu, zależnie od foldu.
 Cechy wybierane w~co najmniej 8 z~10 podziałów (\NStable):
 \input{cechy_stabilne.tex}
 
+\textbf{Ten wynik jest zawyżony przez wybór.} To najlepszy z~wielu wariantów
+ocenianych na tych samych podziałach. Sprawdziłem to zagnieżdżoną walidacją:
+wewnętrzne foldy wybierają wariant regresji (bez selekcji, filtr korelacji albo
+ExtraTrees, od 5 do 130 kolumn), a~zewnętrzny fold mierzy tylko ten wybór. RFE tu pomijam.
+Średnie AUC wynosi \NestedAuc{} (od \NestedMin{} do \NestedMax{} dla pięciu ziaren
+podziału wewnętrznego) zamiast \OrdinaryBest. Wybierana liczba kolumn zmienia się
+między foldami, więc 45 nie jest stałą własnością danych.
+
 \begin{figure}[H]
 \centering
 \includegraphics[width=\columnwidth]{../out/e2_selekcja_krzywa.png}
@@ -105,7 +140,7 @@ Cechy wybierane w~co najmniej 8 z~10 podziałów (\NStable):
 \section{Zespoły modeli}
 Składniki to regresja ElasticNet, las, HGB i~SVM. Sprawdzam głosowanie większościowe,
 głosowanie miękkie, stacking oraz bagging regresji i~HGB. Bagging ma 10 kopii,
-każda na 80\% wierszy.
+każda uczy się na próbie wielkości 80\% wierszy, losowanej ze zwracaniem.
 
 Najwyższe średnie AUC wśród zespołów ma \textbf{\BestEnsemble}.
 Względem najlepszego składnika (\BestComponent) różnica wynosi
@@ -194,8 +229,11 @@ Po zamrożeniu uczę modele na 16 falach i~oceniam je raz na teście
 Baseline ma ROC AUC \TestBaseAuc, a~zamrożony wariant \TestFinalAuc{}
 (przedział przy losowaniu całych fal: \LowAuc--\HighAuc;
 różnica do baseline od \DiffLow{} do \DiffHigh).
-Przedział różnicy obejmuje zero. W~tej samej tabeli najwyższe AUC testowe
-ma LR~22 (0,628). Tej kolejności nie używam do zmiany wyboru.
+Przedział różnicy obejmuje zero. Powstał z~losowania zaledwie pięciu fal,
+więc sam jest mało dokładny i~może być zbyt wąski. W~tej samej tabeli najwyższe AUC testowe
+ma LR~22 (0,628). Tej kolejności nie używam do zmiany wyboru, a~sam wynik
+nie jest niezależnym dowodem przewagi, bo ta lista cech powstała po pierwszej
+ocenie na teście.
 AP zamrożonego wariantu wynosi \TestFinalAp, precision@10\% \TestFinalPtop,
 a~AUC na części uczącej \TestFinalTrain.
 Średnie AUC liczone osobno w~każdej fali testowej to \MeanWave.
@@ -206,6 +244,9 @@ Przy pomijaniu jednej fali rozwojowej średnie AUC wynosi \LeaveAuc.
 Próg 0,5 wskazuje \HalfCount{} par i~trafia \HalfHits{} matchy (F1 \HalfF).
 Próg dobrany na predykcjach spoza foldu (\FinalThreshold) wskazuje
 \CvCount{} par i~trafia \CvHits{} matchy (F1 \CvF).
+Dla baseline'u ta sama metoda daje próg 0,048 i~wskazuje 856 z~\TestPairs{} par,
+czyli prawie wszystkie. Maksymalne F1 nie jest więc dobrą regułą, gdy liczba
+miejsc jest ograniczona.
 Wspólna lista top 10\% ma \GlobalCount{} par, \TestGlobal{} matchy
 i~\GlobalPeople{} osób. Ta sama liczba miejsc rozdzielona osobno na falach
 daje \TestLocal{} matchy i~\LocalPeople{} osób.
@@ -241,6 +282,18 @@ Baseline na wspólnej liście trafia \BaseHits{} matchy, a~przy podziale na fale
 wobec \TestBaseAuc{} dla regresji bazowej. Accuracy modelu ,,zawsze nie''
 wynosi \NoAccuracy. LR~22, drugi w~CV, ma na teście wyższe AUC, ale wybór
 został zamrożony wcześniej.
+\item Wewnątrz pojedynczych fal testowych zamrożony wariant ma średnie AUC tylko
+\MeanWave, czyli poniżej losowego 0,5. Najsłabsze fale 16 i~18 mają 48 i~36 par,
+więc ta średnia jest niepewna. Organizator układa jednak listę właśnie w~obrębie
+wydarzenia, a~tam przydatności modelu nie wykazałem.
+\item AUC \OrdinaryBest{} z~CV jest zbyt optymistyczne, bo dotyczy najlepszego z~wielu
+wariantów. Zagnieżdżona walidacja daje \NestedAuc, blisko holdoutu (\WinnerHold)
+i~testu (\TestFinalAuc). Mocniej regularyzowana regresja na wszystkich cechach
+ma w~CV \FullStrongAuc, więc $C$ baseline'u należało stroić.
+\item Logarytm miał zmniejszyć skośność trzech cech. Dla dochodu działa (z~0,71 do
+$-$0,56), ale dla czesnego (z~$-$0,50 do $-$1,51) i~mediany SAT (z~$-$0,44
+do $-$0,58) ją zwiększa. Zostawiam to jako ograniczenie, żeby nie zmieniać
+cech po obejrzeniu testu.
 \item Strojenie lasu podnosi AUC w~CV, ale żaden strojony las nie wygrywa
 z~najlepszą selekcją cech. Różnice między metodami są mniejsze niż rozrzut
 między falami.
