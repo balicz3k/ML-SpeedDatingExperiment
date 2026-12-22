@@ -49,14 +49,14 @@
 Na danych z~eksperymentu speed dating sprawdzam, czy da się przewidzieć,
 że po kilkuminutowej rozmowie obie osoby zechcą spotkać się ponownie (\emph{match}).
 Punktem wyjścia są ankiety uczestników i~informacje organizacyjne znane przed rozmową.
-W~zbiorze jest 4184 spotkań, w~tym 690 matchy. Całe wydarzenia odkładam do oceny,
+W~zbiorze są 4184 spotkania, w~tym 690 matchy. Całe wydarzenia odkładam do oceny,
 żeby model nie znał żadnej osoby z~testu.
 Reguła wyboru wskazała wariant \FinalVariant. Na pięciu falach testowych
 uzyskał on ROC AUC \TestFinalAuc{} wobec \TestBaseAuc{} dla regresji bazowej.
 Przedział różnicy obejmuje zero, a~najwyższe AUC na teście ma inny model
 z~tej samej tabeli. Wyboru nie zmieniam po obejrzeniu testu.
-Spośród \GlobalCount{} najwyżej ocenionych par matchem zakończyło się \TestGlobal{}
-spotkań, a~losowy wybór dałby średnio \Expected. Gdy miejsca rozdzielam osobno na każdym wydarzeniu, liczba trafień wynosi \TestLocal.
+Spośród \GlobalCount{} najwyżej ocenionych par matchem zakończyły się \TestGlobal{}
+spotkania, a~losowy wybór dałby średnio \Expected. Gdy miejsca rozdzielam osobno na każdym wydarzeniu, liczba trafień wynosi \TestLocal.
 Ankiety sprzed rozmowy dają więc tylko słaby sygnał.
 \ifdefined\TrzeciEtap
 W~trzeciej części sprawdzam, jak zmieniają się wyniki przy wyrównywaniu klas
@@ -157,8 +157,9 @@ pojedynczej osoby. Korzystali jednak z~ocen wystawianych już w~trakcie rozmowy,
 więc ich wyniki nie przenoszą się wprost na przewidywanie przed spotkaniem.
 
 Najbliższa mojemu zadaniu jest praca Joel i~in.~\cite{joel2017}. Na podobnych danych
-z~ankiet przed speed datingiem modele uczenia maszynowego dobrze przewidywały, czy ktoś
-jest ogólnie lubiany, ale prawie nie przewidywały sympatii konkretnej pary. Dlatego
+z~ankiet przed speed datingiem modele uczenia maszynowego częściowo przewidywały, czy ktoś
+jest ogólnie lubiany (7--27\% wariancji), ale nie potrafiły przewidzieć sympatii
+konkretnej pary. Dlatego
 słaby wynik mojego modelu jest spodziewany.
 
 \section{Protokół eksperymentu}
