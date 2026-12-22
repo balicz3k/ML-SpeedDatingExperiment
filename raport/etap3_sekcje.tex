@@ -1,0 +1,136 @@
+% Wyniki notatników 7 i 8. Kompilacja z katalogu raport/.
+\section{Etap 3: niezbalansowane klasy}
+\label{sec:e3-klasy}
+
+W~13 falach rozwojowych mamy 360 matchy na 2270 par
+(15,9\%). Sprawdzamy, czy zwiększenie znaczenia tej mniejszości
+poprawi ranking par, czy tylko zmieni liczbę wskazań przy stałym progu.
+W~obu eksperymentach stosujemy dwa powtórzenia pięciokrotnej walidacji
+grupowej. Cała fala trafia albo do treningu, albo do walidacji.
+Nie korzystamy z~wyników na holdoucie ani na teście końcowym.
+
+\paragraph{Stały model.}
+Regresja logistyczna (LR, kara L2, $C=1$) korzysta z~19 cech:
+wieku, sześciu udziałów preferencji, pochodzenia i~celu udziału
+każdej osoby oraz korelacji zainteresowań pary. Pomijamy kolejność
+randek. W~części uczącej dopasowujemy mediany dla liczb i~dominanty
+dla kategorii. Po uzupełnieniu braków ponownie przeliczamy każdy
+blok preferencji do sumy 100 i~standaryzujemy liczby.
+
+\paragraph{Pięć wariantów.}
+Porównujemy LR bez korekty, wagi odwrotne do częstości klas,
+losowe powielanie matchy (ROS), losowe usuwanie przykładów klasy
+większościowej (RUS) i~SMOTENC ($k=5$). Ostatnie trzy metody
+wyrównują liczebności klas do $1:1$ wyłącznie w~treningu.
+SMOTENC interpoluje liczby, a~cztery kody nominalne traktuje
+jako kategorie. Kodowanie one-hot dla LR następuje po próbkowaniu.
+
+\begin{table*}[t]
+\centering
+\caption{Etap 3. Średnia $\pm$ odchylenie standardowe w~10 foldach.
+Wyniki przed kalibracją; recall przy progu 0,5.
+W~dolnej części najpierw uśredniono ziarna w~każdym foldzie.
+Czas w~ms: u~góry dopasowanie z~kontrolą próbek, u~dołu łączny
+czas wyboru i~uczenia do danego budżetu. Bez oceny walidacyjnej.}
+\label{tab:e3-wyniki}
+\begingroup
+\setlength{\tabcolsep}{3pt}
+\newcommand{\etrzy}[2]{$#1\,{\pm}\,#2$}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+Wariant & AP & Recall & P@10\% & ROC AUC & Brier & Czas [ms] \\
+\midrule
+Bez korekty & \etrzy{0{,}207}{0{,}056} & \etrzy{0{,}013}{0{,}024} & \etrzy{0{,}174}{0{,}075} & \etrzy{0{,}555}{0{,}047} & \etrzy{0{,}141}{0{,}019} & \etrzy{35{,}4}{6{,}6} \\
+Wagi klas   & \etrzy{0{,}206}{0{,}057} & \etrzy{0{,}467}{0{,}128} & \etrzy{0{,}176}{0{,}078} & \etrzy{0{,}552}{0{,}048} & \etrzy{0{,}242}{0{,}018} & \etrzy{35{,}2}{5{,}0} \\
+ROS         & \etrzy{0{,}208}{0{,}049} & \etrzy{0{,}447}{0{,}068} & \etrzy{0{,}175}{0{,}077} & \etrzy{0{,}551}{0{,}040} & \etrzy{0{,}241}{0{,}015} & \etrzy{41{,}4}{8{,}7} \\
+RUS         & \etrzy{0{,}196}{0{,}063} & \etrzy{0{,}477}{0{,}152} & \etrzy{0{,}184}{0{,}071} & \etrzy{0{,}536}{0{,}053} & \etrzy{0{,}258}{0{,}039} & \etrzy{34{,}5}{6{,}5} \\
+SMOTENC     & \etrzy{0{,}202}{0{,}054} & \etrzy{0{,}419}{0{,}129} & \etrzy{0{,}205}{0{,}086} & \etrzy{0{,}525}{0{,}042} & \etrzy{0{,}237}{0{,}026} & \etrzy{139{,}0}{36{,}5} \\
+\midrule
+Start 10\% & \etrzy{0{,}192}{0{,}056} & \etrzy{0{,}054}{0{,}032} & \etrzy{0{,}173}{0{,}061} & \etrzy{0{,}532}{0{,}041} & \etrzy{0{,}161}{0{,}019} & \etrzy{29{,}6}{2{,}6} \\
+Losowanie 50\% & \etrzy{0{,}216}{0{,}079} & \etrzy{0{,}020}{0{,}027} & \etrzy{0{,}207}{0{,}105} & \etrzy{0{,}560}{0{,}048} & \etrzy{0{,}143}{0{,}017} & \etrzy{161{,}2}{10{,}6} \\
+Niepewność 50\% & \etrzy{0{,}208}{0{,}063} & \etrzy{0{,}018}{0{,}018} & \etrzy{0{,}199}{0{,}102} & \etrzy{0{,}551}{0{,}040} & \etrzy{0{,}148}{0{,}021} & \etrzy{233{,}6}{13{,}6} \\
+Z różnorodnością 50\% & \etrzy{0{,}209}{0{,}064} & \etrzy{0{,}019}{0{,}032} & \etrzy{0{,}197}{0{,}098} & \etrzy{0{,}551}{0{,}046} & \etrzy{0{,}145}{0{,}019} & \etrzy{244{,}1}{16{,}7} \\
+Pełny nadzór 100\% & \etrzy{0{,}207}{0{,}056} & \etrzy{0{,}013}{0{,}024} & \etrzy{0{,}174}{0{,}075} & \etrzy{0{,}555}{0{,}047} & \etrzy{0{,}141}{0{,}019} & \etrzy{37{,}9}{5{,}0} \\
+\bottomrule
+\end{tabular}}
+\endgroup
+\end{table*}
+
+\paragraph{Ranking a~próg.}
+Najwyższe średnie AP uzyskuje ROS, ale poprawa wobec braku
+korekty wynosi tylko 0,001 (tab.~\ref{tab:e3-wyniki}).
+W~pierwszej dziesiątej części rankingu najwięcej matchy ma
+SMOTENC (20,5\% wobec 17,4\% bez korekty), choć jego AUC jest
+najniższe. To różne kryteria jakości.
+Przy progu 0,5 LR bez korekty wskazuje 0,38\% par i~wykrywa
+1,3\% matchy. Z~wagami wskazuje 40,9\% par i~wykrywa 46,7\%
+matchy. Wystarczy jednak obniżyć próg nieważonej LR do udziału
+matchy w~treningu danego foldu, aby uzyskać odpowiednio
+40,7\% i~45,6\%, bez zmiany rankingu.
+
+\paragraph{Kalibracja.}
+Przy wagach średnia prognoza wynosi 46,4\%, a~średni udział
+matchy w~foldach walidacyjnych tylko 16,5\% (foldy mają różne
+rozmiary). Na logitach z~trzech wewnętrznych foldów grupowych
+dopasowujemy sigmoidę do etykiet w~naturalnej proporcji.
+Każdy logit pochodzi z~modelu trenowanego bez danej fali.
+Po kalibracji prognoza LR z~wagami spada do 15,9\%, a~średni
+błąd kwadratowy prawdopodobieństw (Brier) z~0,242 do 0,138.
+Wszystkie warianty mają wtedy Brier około 0,138, lecz przy
+progu 0,5 żaden nie wykrywa matchy. Poprawa prawdopodobieństw
+nie rozstrzyga, jaki koszt błędnych wskazań zaakceptować.
+
+\paragraph{Kontrola SMOTENC.}
+W~dziesięciu głównych dopasowaniach powstało 12\,400 wierszy.
+Żaden nie wykracza poza zakresy liczb i~zbiory kodów treningu
+po imputacji ani nie narusza sumy 100 punktów preferencji.
+Jednak 11\,403 wiersze (92,0\%) zawierają niecałkowity wiek,
+a~109 (0,9\%) ma nową kombinację czterech kodów. Poprawność
+każdej kolumny osobno nie gwarantuje, że osoby mogły się spotkać
+lub że korelacja zainteresowań odpowiadałaby ich ankietom.
+
+\section{Etap 3: uczenie aktywne}
+\label{sec:e3-al}
+
+Ukrywamy wyniki par w~części uczącej. Jedno pytanie odsłania
+jedną etykietę pary. Dla każdego ziarna (42, 43, 44) i~foldu
+wszystkie strategie zaczynają z~tymi samymi losowymi 10\% par,
+bez sprawdzania ich klas. Zwiększamy budżet o~10 punktów
+procentowych aż do 90\%. Osobno uczymy LR na 100\% treningu.
+W~każdej rundzie od nowa dopasowujemy przetwarzanie i~LR
+bez wag wyłącznie na odsłoniętych przykładach. Strategia nie zna
+ukrytych etykiet ani wyników walidacji.
+
+\paragraph{Wybór partii.}
+Porównujemy losowanie bez zwracania, wybór prognoz najbliższych
+0,5 oraz tę samą niepewność z~różnorodnością.
+W~ostatnim wariancie na wstępnej liście jest do trzech razy
+więcej par niż w~partii. Zaczynamy od najbardziej niepewnej,
+potem maksymalizujemy odległość do najbliższej już wybranej
+w~tej partii. Odległość euklidesową liczymy po standaryzacji
+i~kodowaniu kategorii.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\columnwidth]{../out/e3_active_learning.png}
+\caption{Jakość na innych falach w~zależności od kosztu etykiet.
+Linia przerywana to osobna LR uczona na wszystkich dostępnych
+etykietach treningowych.}
+\label{fig:e3-al}
+\end{figure}
+
+\paragraph{Czy zaoszczędziliśmy etykiety?}
+Przy połowie budżetu (średnio 908 zamiast 1816 par)
+losowanie daje AP 0,216. Po odjęciu wyniku losowania w~tym
+samym foldzie i~dla tego samego ziarna różnica AP wynosi
+$-0{,}0079\pm0{,}0198$ dla niepewności oraz
+$-0{,}0072\pm0{,}0247$ po dodaniu różnorodności.
+Niepewność znajduje w~oznaczonej próbie więcej matchy
+(18,5\% wobec 15,8\%), ale nie poprawia błędu prawdopodobieństw
+na nowych falach (Brier 0,148 wobec 0,143).
+Nie widać trwałej przewagi aktywnego wyboru pytań
+(rys.~\ref{fig:e3-al}). Wyższa średnia AP dla połowy losowych
+etykiet niż dla pełnego nadzoru nie dowodzi, że mniej etykiet
+jest lepsze. Porównujemy wiele budżetów na powtarzających się
+falach. Odchylenia opisują zmienność, nie przedziały ufności.

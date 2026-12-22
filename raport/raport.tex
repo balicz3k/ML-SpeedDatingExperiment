@@ -37,7 +37,8 @@
 \newcommand{\TypZadania}{klasyfikacja binarna (match / brak matcha)}
 
 \title{\TematProjektu\\[2mm]
-\large Zaawansowane metody uczenia maszynowego -- raport końcowy (etap~1 i~2)}
+\large Zaawansowane metody uczenia maszynowego --
+\ifdefined\TrzeciEtap etapy 1--3\else etapy 1 i 2\fi}
 \author{Jakub Balicki\\\small Numer albumu: 148889\\\small Informatyka II st., Data Science, grupa DS1}
 \date{grudzień 2026}
 \begin{document}
@@ -46,21 +47,26 @@
 \begin{abstract}
 Na danych z~eksperymentu speed dating sprawdzam, czy da się przewidzieć,
 że po kilkuminutowej rozmowie obie osoby zechcą spotkać się ponownie (\emph{match}).
-Korzystam tylko z~ankiet wypełnionych przed rozmową; match zdarza się w~ok.\ 16\% z~4184 spotkań.
-Dane dzielę po całych wydarzeniach (falach), żeby ta sama osoba nie była w~treningu i~teście.
-W~etapie~1 przygotowałem dane i~model bazowy (regresja logistyczna). W~etapie~2 porównałem
-9 modeli, sprawdziłem ich najpewniejsze predykcje, zgodność błędów i~błędy w~grupach,
-wybór cech, zespoły modeli oraz strojenie (grid search, Optuna, algorytm genetyczny)
-z~osobnym holdoutem. Najlepszy wariant -- las losowy nastrojony algorytmem genetycznym --
-osiąga na teście ROC AUC \TestFinalAuc{} wobec \TestBaseAuc{} dla baseline, a~wśród 10\%
-najpewniejszych par trafia \TestFinalPtop{} matchy. Poprawa jest realna, ale mała: z~ankiet
-prawie nie da się przewidzieć sympatii konkretnej pary, a~wynik mocno zależy od wydarzenia.
+Punktem wyjścia są ankiety uczestników i~informacje organizacyjne znane przed rozmową.
+W~zbiorze jest 4184 spotkań, w~tym 690 matchy. Całe wydarzenia odkładam do oceny,
+żeby model nie znał żadnej osoby z~testu.
+Reguła wyboru wskazała wariant \FinalVariant. Na pięciu falach testowych
+uzyskał on ROC AUC \TestFinalAuc{} wobec \TestBaseAuc{} dla regresji bazowej.
+Przedział różnicy obejmuje zero, a~najwyższe AUC na teście ma inny model
+z~tej samej tabeli. Wyboru nie zmieniam po obejrzeniu testu.
+Spośród \GlobalCount{} najwyżej ocenionych par matchem zakończyło się \TestGlobal{}
+spotkań. Gdy miejsca rozdzielam osobno na każdym wydarzeniu, liczba trafień wynosi \TestLocal.
+\ifdefined\TrzeciEtap
+W~trzeciej części sprawdzam, jak zmieniają się wyniki przy wyrównywaniu klas
+i~przy ograniczonym dostępie do etykiet. Osobno symuluję organizację jednej rundy
+oraz prognozy po pierwszych trzech rozmowach.
+\fi
 \end{abstract}
 
 \section{Problem, motywacja i cel}
 \subsection{Pytanie predykcyjne}
-Organizator randek w~formule speed dating chciałby z~góry wiedzieć, które pary mają
-największą szansę na obustronną sympatię, np.\ żeby lepiej układać kolejność rozmów.
+Organizator ma ograniczoną liczbę miejsc. Które pary warto zaprosić, aby jak najwięcej
+osób chciało spotkać się ponownie z~rozmówcą, który odwzajemnia ich zainteresowanie?
 
 \noindent\textbf{Typ zadania:} \TypZadania.
 
@@ -70,9 +76,9 @@ studiów, zainteresowania, czego szukają u~partnera) i~informacje o~wydarzeniu;
 cel -- \texttt{match} = 1, gdy obie osoby powiedziały ,,tak''.
 
 \subsection{Kryterium użyteczności}
-Model ma sens, jeśli szereguje pary lepiej niż losowo (ROC AUC wyraźnie powyżej 0,5).
-Samo accuracy nie wystarczy: model, który zawsze mówi ,,brak matcha'', ma na teście
-accuracy \AlwaysNoAcc{}, a do niczego się nie przydaje.
+Jeżeli zawsze odpowiem ,,brak matcha'', uzyskam na teście accuracy \NoAccuracy{},
+ale nie zaproponuję ani jednej rozmowy. Dlatego oceniam zarówno ranking wszystkich
+par, jak i~liczbę faktycznych matchy na krótkiej liście propozycji.
 
 \section{Dane i analiza wstępna}
 \subsection{Źródło i znaczenie kolumn}
@@ -102,25 +108,25 @@ Kolumna & Znaczenie & Typ\\
 \texttt{sports} \dots\ \texttt{yoga} & zainteresowania (1--10) & porządkowa\\
 \texttt{int\_corr} & podobieństwo zainteresowań pary & liczbowa\\
 \texttt{attr1\_1} \dots & czego szuka u~partnera (100 pkt) & liczbowa\\
-\texttt{income} & średni dochód w~okolicy zamieszkania & liczbowa\\
+\texttt{income} & mediana dochodu w~okolicy & liczbowa\\
 \texttt{match} & oboje powiedzieli ,,tak'' & cel\\
 \bottomrule
 \end{tabularx}
 \end{table}
 
 \subsection{Jakość i struktura danych}
-\textbf{Klasy:} match ma \MatchTrain\% spotkań w~zbiorze treningowym i~\MatchTest\%
-w~testowym, więc klasy są niezbalansowane.
+\textbf{Klasy:} na \NDev{} parach w~części rozwojowej przypada 360 matchy (\MatchDev\%).
+Jednostronne ,,tak'' i~dwa ,,nie'' oznaczają tę samą klasę ujemną.
 
-\textbf{Braki:} brakuje ok.\ 6\% wartości, ale prawie każdy wiersz ma jakiś brak.
-Najwięcej braków mają dochód, czesne i~wyniki SAT uczelni (40--60\%).
-Kolumny z~ponad 60\% braków usunąłem.
+\textbf{Braki:} w~123 kolumnach wejściowych części rozwojowej brakuje 5,4\% wartości.
+Zostawiam stałą listę wyłączeń z~pierwszej analizy: \texttt{expnum} obu osób
+oraz \texttt{mn\_sat} i~\texttt{income} mężczyzny. Nie tworzę sztucznych braków.
 
 \textbf{Błędy:} literówki w~tekstach (np.\ \emph{finanace}), liczby zapisane jako tekst
 z~przecinkami, kilka osób, którym punkty preferencji nie sumują się do 100. Największy
-problem: w~falach 6--9 jedno pytanie (,,czego szukają inni'') zebrano w~skali 1--10
-zamiast rozdania 100 punktów. Przeliczyłem te odpowiedzi na udziały, żeby wszystkie
-fale miały tę samą skalę.
+problem z~porównaniem odpowiedzi to różne skale ankiet w~kolejnych falach.
+Przeliczam kompletne bloki preferencji obu osób na udziały w~100 punktach.
+Gdy brakuje informacji o~pochodzeniu, zgodność pozostaje nieznana, a~nie równa zeru.
 
 \textbf{Typy danych:} kolumny nominalne zamieniam na kolumny 0/1 (one-hot), porządkowe
 zostawiam jako liczby. Znaczników czasu w~danych nie ma (\texttt{wave} to numer
@@ -128,16 +134,15 @@ wydarzenia, a~\texttt{date} to częstość randek). Duże dochody nie są błęd
 ich nie usuwam, tylko biorę logarytm.
 
 \subsection{Najważniejsze obserwacje z EDA}
-Rysunek~\ref{fig:4zm} pokazuje cztery zmienne na jednym wykresie. Pary tej samej rasy
-mają nieco więcej matchy (18,4\% wobec 15,5\%), ale poza tym nie widać obszarów,
-w~których match zdarza się wyraźnie częściej. Pojedyncze cechy słabo odróżniają
-match od braku matcha, więc nie należy oczekiwać mocnego modelu.
+Rysunek~\ref{fig:4zm} łączy cztery zmienne. Podobne zainteresowania nie wystarczają,
+żeby wskazać match. Kolor pokazuje częstość w~grupie, a~nie szansę konkretnej pary.
+Na obrzeżach wykresu pojedyncza decyzja może silnie zmienić tę częstość.
 
 \begin{figure}[H]
 \centering
 \includegraphics[width=\columnwidth]{../out/wykres_4_zmienne.png}
 \caption{Udział matchy (kolor) względem podobieństwa zainteresowań (oś X),
-różnicy wieku (oś Y) i~tego, czy para jest tej samej rasy (panele). Dane treningowe.}
+różnicy wieku (oś Y) i~zgodności kodów pochodzenia (panele). Fale rozwojowe.}
 \label{fig:4zm}
 \end{figure}
 
@@ -153,21 +158,26 @@ słaby wynik mojego modelu jest spodziewany.
 
 \section{Protokół eksperymentu}
 \subsection{Podział i granica dopasowania}
-Każda osoba ma 10--22 rozmowy w~jednym wydarzeniu. Gdybym podzielił wiersze losowo,
+W~treningu jedna osoba ma od 5 do 22 rozmów. Gdybym podzielił wiersze losowo,
 ta sama osoba trafiłaby do zbioru treningowego i~testowego, a model mógłby ,,zapamiętać''
 ludzi zamiast się uczyć. Dlatego dzielę dane \textbf{po całych wydarzeniach}: każda
 fala trafia w~całości do jednego zbioru (ziarno 42). Sprawdziłem, że train i~test nie
 mają wspólnych uczestników.
 
 \begin{itemize}
-\item \textbf{Train:} \NTrain{} spotkań (16 fal) -- analiza danych i~uczenie.
-\item \textbf{Validation:} 10 razy wydzielam z~train 20\% fal (ziarna 42--51)
-i~na nich porównuję warianty.
-\item \textbf{Test:} \NTest{} spotkań (fale 1, 2, 9, 16, 18) -- jedna ocena na końcu.
-\item \textbf{Holdout} (etap~2): z~train wydzielam 3 fale (\HoldWaves), których strojenie
-nie widzi; służą tylko do sprawdzenia wybranych wariantów.
+\item \textbf{Rozwój:} 2270 par, 13 fal. Dwa podziały na pięć grup
+(\texttt{GroupKFold}, ziarna 42 i~43). Każda fala trafia raz do walidacji
+w~każdym powtórzeniu. Średnia z~10 wyników nadaje równą wagę foldom.
+\item \textbf{Kontrola:} 1026 par, fale 4, 14 i~15. Odkładam je przed
+porównaniem modeli. Po zamrożeniu wyboru dołączam je do rozwoju:
+łącznie 3296 spotkań na 16 falach do końcowego uczenia.
+\item \textbf{Test:} \TestPairs{} par, fale 1, 2, 9, 16 i~18. Te fale służą
+tylko do końcowego porównania ustalonych wariantów w~tym przebiegu.
 \end{itemize}
 
+To poprawiona wersja eksperymentu. Wcześniej oceniałem już baseline i~inne modele
+na tym teście, a~trzy fale kontrolne uczestniczyły w~pierwszym porównaniu modeli.
+Zachowanie podziału ułatwia porównanie, ale nie daje nowej, niezależnej próby.
 Uzupełnianie braków, skalowanie i~one-hot są dopasowywane tylko na części treningowej,
 osobno w~każdym podziale (\texttt{Pipeline} ze scikit-learn).
 
@@ -186,9 +196,9 @@ rzadkiej klasie). Accuracy podaję tylko informacyjnie. W~etapie~2 dochodzi
 \section{Preprocessing i baseline}
 \textbf{Kolejność przetwarzania:}
 \begin{enumerate}[leftmargin=*,itemsep=1pt]
-\item usunięcie identyfikatorów, kolumn stałych, \NDuplikaty{} kolumn zapisanych
-podwójnie (np.\ wiek partnera) i~kolumn z~ponad 60\% braków; dodanie różnicy wieku
-i~zgodności kierunku studiów -- zostaje \NCech{} cech;
+\item usunięcie identyfikatorów, stałych oznaczeń płci, tekstów i~19 kopii
+informacji o~partnerze lub wydarzeniu; zachowuję własne odpowiedzi obu osób,
+dodaję różnicę wieku i~zgodność kierunku studiów. Zostają 123 cechy;
 \item przeliczenie odpowiedzi punktowych na udziały (100 pkt);
 \item cechy liczbowe: uzupełnienie braków, standaryzacja (dochód i~czesne przed
 standaryzacją logarytmuję);
@@ -214,9 +224,10 @@ rzadkość matchy). Porównuję ją z~modelem losowym (\texttt{DummyClassifier})
 
 \section{Wyniki etapu 1}
 \textbf{Różne ziarna.} Tabela~\ref{tab:val} i~rysunek~\ref{fig:seeds} pokazują wyniki
-na 10 podziałach walidacyjnych. Model jest wyraźnie lepszy od losowego. Metody
-uzupełniania braków dają podobne wyniki: różnice między nimi są mniejsze niż różnice
-między podziałami. Wynik zależy więc głównie od tego, które fale trafią do walidacji.
+na 10 podziałach walidacyjnych. Regresja z~medianą ma ROC AUC \ValAucMean{} $\pm$ \ValAucStd{},
+a~model losowy \ValDummyAuc. KNN ma wyższą średnią niż mediana, ale różnica jest
+mniejsza niż rozrzut między podziałami. Do dalszych badań zostawiam medianę jako
+prosty, wcześniej ustalony punkt odniesienia.
 Las losowy uruchomiony z~10 różnymi ziarnami na jednym podziale zmieniał się mniej
 (ROC AUC \ForestAucMean{} $\pm$ \ForestAucStd{}).
 
@@ -225,30 +236,29 @@ Las losowy uruchomiony z~10 różnymi ziarnami na jednym podziale zmieniał się
 \begin{figure}[H]
 \centering
 \includegraphics[width=\columnwidth]{../out/boxplot_seeds.png}
-\caption{ROC AUC i~F1 na walidacji dla 5 metod uzupełniania braków i~modelu losowego
-(10 ziaren).}
+\caption{Rozrzut wyników dla pięciu imputacji i~modelu losowego na tych samych 10 podziałach.}
 \label{fig:seeds}
 \end{figure}
 
 \textbf{Rozmiar zbioru treningowego.} Na rysunku~\ref{fig:lc} model był uczony na
-10--100\% danych treningowych. Wynik walidacyjny rośnie z~\CurveFirst{} do ok.\ 0,59
-przy 40\% danych i~dalej już nie rośnie. Wynik na danych treningowych jest dużo wyższy
-(ok.\ 0,80), czyli model dopasowuje się do szczegółów danych treningowych. Więcej
-danych niewiele pomoże; w~etapie~2 trzeba ograniczyć liczbę cech i~dodać regularyzację.
+10--100\% danych treningowych. Przy 10\% spotkań średnie AUC na walidacji wynosi
+\CurveFirst, a~przy 100\% \CurveLast. Przy pełnym zbiorze AUC na części uczącej
+wynosi \CurveTrainLast. Więcej spotkań tych samych osób nie poprawiło rankingu
+na innych falach.
 
 \begin{figure}[H]
 \centering
 \includegraphics[width=\columnwidth]{../out/learning_curve.png}
-\caption{ROC AUC w~zależności od części zbioru treningowego (5 podziałów).}
+\caption{ROC AUC w~zależności od części zbioru treningowego (10 podziałów).}
 \label{fig:lc}
 \end{figure}
 
-\textbf{Test.} Model z~uzupełnianiem braków medianą (najprostsza z~metod, które
-dawały podobny wynik), nauczony na całym train, uzyskał na teście ROC AUC = \TestAuc{},
-F1 = \TestFone{} i~balanced accuracy = \TestBacc{}. Model losowy uzyskał ROC AUC \DummyAuc{}
-i~F1 \DummyFone{}.
-
 \input{etap2_sekcje.tex}
+\ifdefined\TrzeciEtap
+\clearpage
+\input{etap3_sekcje.tex}
+\input{organizator.tex}
+\fi
 
 \FloatBarrier
 \bibliographystyle{plain}

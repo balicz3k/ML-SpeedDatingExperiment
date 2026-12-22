@@ -1,0 +1,31 @@
+\section{Dwie symulacje dla organizatora}
+\label{sec:organizator}
+
+Poniższe rachunki nie zmieniają wyboru modelu z~etapu~2. Korzystają z~13 fal
+rozwojowych i~z~historycznych decyzji. Nie mówią, jak ludzie odpowiedzieliby
+po zmianie kolejności rozmów.
+
+\subsection{Jedna runda bez powtarzania osób}
+Jeżeli dwie najwyżej ocenione pary dotyczą tej samej osoby, w~jednej rundzie
+da się zrealizować tylko jedną z~nich. Przydział maksymalizuje sumę ocen par
+i~używa każdej osoby najwyżej raz. Na 13 wydarzeniach daje to 156 miejsc
+i~36 trafionych matchy. Losowy przydział tej samej liczby miejsc daje
+oczekiwane 25,5 trafienia. Lista bez tego ograniczenia ma 44 trafienia,
+ale obejmuje 152 osoby zamiast 312.
+
+\subsection{Prognoza po trzech rozmowach}
+W~dziewięciu pełnych wydarzeniach oceniam tylko pary od czwartej rundy.
+Bez historii średnie ROC AUC wynosi 0,576. Sama historia pierwszych trzech
+rozmów daje 0,646, a~połączenie ankiet z~historią 0,671. W~top 10\% liczba
+trafień rośnie z~29 do 43 na 154 propozycje, zarówno dla samej historii,
+jak i~dla połączenia. W~fali~6 sama historia ma AUC 0,476, więc nie zawsze
+pomaga. Tego wyniku nie porównuję z~testem z~notatnika~6, bo zmienia się
+moment prognozy i~zbiór wydarzeń.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\columnwidth]{../out/e3_historia.png}
+\caption{ROC AUC par od czwartej rundy: ankiety oraz ankiety z~historią
+trzech pierwszych rozmów.}
+\label{fig:historia}
+\end{figure}
