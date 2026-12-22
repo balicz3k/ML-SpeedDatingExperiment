@@ -236,6 +236,9 @@ Imputacja zostaje medianą. Ocena = średni ROC AUC w 10 podziałach na 13 falac
  wiersz = kiedy | co (parametry, maska) | wynik (średnia, std w foldach) | czas
 ```
 
+* **Przed i po strojeniu lasu:** CV 0,564 → 0,575–0,601, ale kontrola 0,572 → 0,552–0,564, a test 0,592 → 0,581–0,606. Zysk nie jest stabilny.
+* **Uwaga o GA:** najlepszy wynik 0,601 (ziarno 42) był już w pierwszej, losowej populacji. Dla ziaren 43 i 44 ewolucja dodała 0,012 i 0,009.
+
 Odtworzenie wyboru: posortuj `ga.csv` po `ROC AUC mean` → zwycięska konfiguracja i maska.
 
 ---

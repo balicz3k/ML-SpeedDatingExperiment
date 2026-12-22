@@ -91,6 +91,7 @@ def final_plots(predictions, winner, decisions, waves):
 def latex_table(filename, caption, header, rows):
     align = "l" + "r" * (len(header) - 1)
     lines = [r"\begin{table*}[t]", r"\centering\small", r"\caption{" + caption + "}",
+             r"\label{" + filename.replace("_", ":", 1) + "}",
              r"\begin{tabular}{@{}" + align + "@{}}", r"\toprule", " & ".join(header) + r"\\", r"\midrule"]
     for row in rows:
         lines.append(" & ".join(row) + r"\\")

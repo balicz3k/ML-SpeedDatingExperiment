@@ -56,7 +56,8 @@ uzyskał on ROC AUC \TestFinalAuc{} wobec \TestBaseAuc{} dla regresji bazowej.
 Przedział różnicy obejmuje zero, a~najwyższe AUC na teście ma inny model
 z~tej samej tabeli. Wyboru nie zmieniam po obejrzeniu testu.
 Spośród \GlobalCount{} najwyżej ocenionych par matchem zakończyło się \TestGlobal{}
-spotkań. Gdy miejsca rozdzielam osobno na każdym wydarzeniu, liczba trafień wynosi \TestLocal.
+spotkań, a~losowy wybór dałby średnio \Expected. Gdy miejsca rozdzielam osobno na każdym wydarzeniu, liczba trafień wynosi \TestLocal.
+Ankiety sprzed rozmowy dają więc tylko słaby sygnał.
 \ifdefined\TrzeciEtap
 W~trzeciej części sprawdzam, jak zmieniają się wyniki przy wyrównywaniu klas
 i~przy ograniczonym dostępie do etykiet. Osobno symuluję organizację jednej rundy
@@ -87,6 +88,7 @@ par, jak i~liczbę faktycznych matchy na krótkiej liście propozycji.
 \subsection{Źródło i znaczenie kolumn}
 Zbiór \emph{Speed Dating Experiment} z~Kaggle (\texttt{annavictoria/speed-dating-experiment}),
 zebrany przez Fismana i~in.~\cite{fisman2006} na Columbia University w~latach 2002--2004.
+Najważniejsze kolumny opisuje tabela~\ref{tab:dane}.
 Ma 8378 wierszy i~195 kolumn. Jeden wiersz to decyzja \emph{jednej} osoby po jednej
 rozmowie. W~21 wydarzeniach (falach) wzięło udział 551 osób, co daje 4184 spotkania.
 
