@@ -1,7 +1,10 @@
-"""Kontrole wniosków etapu 2 na 13 falach rozwojowych. Holdout i test nie biorą udziału.
+"""Kontrole wniosków etapu 2 na 13 falach rozwojowych. Test nie bierze udziału,
+a fale kontrolne (holdout) służą tylko do powtórzenia reguły wyboru dla innych ziaren.
 
 Uruchomienie z katalogu głównego: python -m src.controls
 """
+import warnings
+
 import numpy as np
 import pandas as pd
 from joblib import Parallel, delayed
@@ -20,6 +23,7 @@ K_VALUES = [5, 10, 15, 20, 30, 45, 60, 90, 130]
 WAVE_COUNTS = [2, 4, 6, 8, 10]
 INNER_SEEDS = [0, 1, 2, 3, 4]
 DRAWS = 4
+SELECTOR_SEEDS = list(range(42, 62))
 
 
 def full_pipeline(columns, C):
@@ -84,6 +88,8 @@ def wave_curve(X, y, waves, columns, splits):
     models = {"LR (baseline)": lambda: full_pipeline(columns, 1), "LR 22": lambda: short_pipeline(0.01)}
 
     def one(name, count, split, draw):
+        # Przy dwóch falach część kolumn bywa pusta; imputer je wtedy pomija.
+        warnings.filterwarnings("ignore", message="Skipping features")
         fit, val = splits[split]
         rng = np.random.default_rng(100 * split + draw)
         picked = rng.choice(np.unique(waves.iloc[fit]), count, replace=False)
@@ -97,7 +103,29 @@ def wave_curve(X, y, waves, columns, splits):
                         for split in range(len(splits)) for draw in range(DRAWS)))
 
 
-def write_report(reg, nested, ordinary, curve):
+def selector_seeds(data, splits):
+    """Czy reguła wyboru wskaże ten sam wariant, gdy selektor ExtraTrees dostanie inne ziarno?"""
+    X, y = data.X_train, data.y_train
+    folds = [(X.iloc[f], y.iloc[f], X.iloc[v], y.iloc[v]) for f, v in splits]
+    folds.append((X, y, data.X_test, data.y_test))
+
+    def one(seed, fold):
+        A, target, B, truth = folds[fold]
+        step = ("selekcja", sd.make_selector("ExtraTrees", 45, seed))
+        model = sd.make_pipeline("mediana", sd.baseline_model(), data.columns, [step]).fit(A, target)
+        return roc_auc_score(truth, model.predict_proba(B)[:, 1])
+
+    values = Parallel(-1)(delayed(one)(s, f) for s in SELECTOR_SEEDS for f in range(len(folds)))
+    values = np.reshape(values, (len(SELECTOR_SEEDS), len(folds)))
+    table = pd.DataFrame({"ziarno": SELECTOR_SEEDS, "CV AUC": values[:, :-1].mean(axis=1), "holdout AUC": values[:, -1]})
+    finalists = pd.read_csv(OUT / "strojenie_podsumowanie.csv").set_index("model")
+    rivals = finalists.drop(index="LR (baseline) + ExtraTrees (45)")
+    table["lider CV"] = table["CV AUC"] > rivals["CV AUC"].max()
+    table["wybrany"] = table["lider CV"] & (table["holdout AUC"] >= rivals.loc["RF", "holdout AUC"])
+    return table
+
+
+def write_report(reg, nested, ordinary, curve, seeds):
     number = sd.tex_number
     runs = nested.groupby("ziarno")["AUC"].mean()
     auc = reg.pivot(index="C", columns="cechy", values="AUC").sort_index(ascending=False)
@@ -107,7 +135,10 @@ def write_report(reg, nested, ordinary, curve):
               "OrdinaryBest": number(ordinary.max()), "FullStrongAuc": number(auc.loc[0.001, "123 cechy"]),
               "FullWeakAuc": number(auc.loc[1, "123 cechy"]),
               "WavesBaseFirst": number(means["LR (baseline)", 2]), "WavesBaseLast": number(means["LR (baseline)", 10]),
-              "WavesShortFirst": number(means["LR 22", 2]), "WavesShortLast": number(means["LR 22", 10])}
+              "WavesShortFirst": number(means["LR 22", 2]), "WavesShortLast": number(means["LR 22", 10]),
+              "SeedsAuc": number(seeds["CV AUC"].mean()), "SeedsMin": number(seeds["CV AUC"].min()),
+              "SeedsMax": number(seeds["CV AUC"].max()), "SeedsHold": number(seeds["holdout AUC"].mean()),
+              "SeedsChosen": int(seeds["wybrany"].sum()), "SeedsCount": len(seeds)}
     sd.write_macros(REPORT / "wyniki_kontrole.tex", macros, "src/controls.py")
     lines = [f"${f'{C:g}'.replace('.', '{,}')}$ & {number(auc.loc[C, '123 cechy'])} & "
              f"{number(train.loc[C, '123 cechy'])} & {number(auc.loc[C, '22 cechy'])} \\\\" for C in auc.index]
@@ -126,9 +157,11 @@ def main():
     reg = regularisation(X, y, waves, data.columns, splits)
     nested, ordinary = nested_choice(X, y, waves, data.columns, splits)
     curve = wave_curve(X, y, waves, data.columns, splits)
-    for name, table in (("regularyzacja", reg), ("zagniezdzona", nested), ("krzywa_fal", curve)):
+    seeds = selector_seeds(data, splits)
+    for name, table in (("ziarna_selektora", seeds), ("regularyzacja", reg), ("zagniezdzona", nested), ("krzywa_fal", curve)):
         table.to_csv(OUT / f"kontrola_{name}.csv", index=False)
-    write_report(reg, nested, ordinary, curve)
+    write_report(reg, nested, ordinary, curve, seeds)
+    print(seeds.round(3).to_string(index=False))
     print(reg.round(3).to_string(index=False))
     print("Zwykła CV, trzy najlepsze:", ordinary.nlargest(3).round(4).to_dict())
     print("Zagnieżdżona CV na ziarno:", nested.groupby("ziarno")["AUC"].mean().round(4).to_dict())

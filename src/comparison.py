@@ -32,7 +32,7 @@ def fold_plan(splits, waves, folds=5):
 
 
 def _evaluate(factory, X, y, waves, train, valid, split, permutation):
-    """Jak cross_validate, ale zachowuje też cechy, wagi i diagnostykę z tego samego fit."""
+    """Jak cross_validate, ale zachowuje też cechy, wagi i diagnostykę z tego samego dopasowania."""
     model = factory()
     Xt, yt = X.iloc[train], y.iloc[train]
     Xv, yv = X.iloc[valid], y.iloc[valid]
@@ -114,7 +114,7 @@ def subgroups(raw):
     """Kategorie z ankiety przed spotkaniem; braków nie traktujemy jako osobnej grupy."""
     race = {1: "czarnoskóra", 2: "biała", 3: "latynoska", 4: "azjatycka", 5: "rdzenna", 6: "inna"}
     goal = {1: "zabawa", 2: "nowi ludzie", 3: "randka", 4: "poważny związek",
-            5: "żeby móc powiedzieć", 6: "inny"}
+            5: "dla samego udziału", 6: "inny"}
 
     def age(column):
         return pd.cut(raw[column], [0, 22, 25, 28, np.inf], labels=["≤22", "23–25", "26–28", "29+"])
@@ -176,8 +176,8 @@ def write_tables(comparison, descriptions, teams, best, groups, stable):
                  tex_number(r["P@20% mean"]), tex_number(r["F1 (match) mean"]),
                  tex_number(r["ROC AUC train mean"]), tex_number(r["czas [s] mean"], 2)]
         rows.append(" & ".join(cells) + r"\\")
-    _table("modele", r"Porównanie na 13 falach: 2 razy 5 foldów grupowych. Średnia i dla pierwszych "
-           r"trzech miar odchylenie standardowe. Czas uczenia na fold.", "llccccccr",
+    _table("modele", r"Porównanie na 13 falach: 2 razy 5 foldów grupowych. Podano średnie, a dla pierwszych "
+           r"trzech miar także odchylenie standardowe. Czas dotyczy uczenia na jednym foldzie.", "llccccccr",
            r"Model & Ustawienia & ROC AUC & AP & P@10\% & P@20\% & F1 (0,5) & AUC uczenie & Czas [s]", rows)
 
     rows = []

@@ -81,7 +81,7 @@ def final_plots(predictions, winner, decisions, waves):
                                       (0.19, "lokalnie", ORANGE, "10% w każdym wydarzeniu")]:
         bars = ax.bar(x + offset, part[key], width=0.36, color=color, label=label)
         ax.bar_label(bars, padding=3)
-    ax.set_xticks(x, [f"Fala {row.fala}\n{row.pary} par" for row in part.itertuples()])
+    ax.set_xticks(x, [f"Fala {row.fala}\npary: {row.pary}" for row in part.itertuples()])
     ax.set(ylabel="Liczba propozycji", title=f"Podział miejsc między wydarzenia: {winner}")
     ax.margins(y=0.2)
     ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.16), ncols=2, frameon=False)

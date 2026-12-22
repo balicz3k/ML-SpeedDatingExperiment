@@ -1,9 +1,11 @@
 """Kontrole definicji pary, podziałów oraz równoważności obliczeń w GA."""
 import unittest
+from itertools import product
 from unittest.mock import patch
 
 import numpy as np
 import pandas as pd
+from sklearn.metrics import roc_auc_score
 
 from src import evaluation as ev, speed_dating as sd, tuning
 
@@ -39,6 +41,17 @@ class DecisionTests(unittest.TestCase):
         intervals = ev.paired_bootstrap(predictions, "idealny")
         self.assertEqual(intervals, {"AUC": [1, 1], "różnica": [0.5, 0.5]})
 
+    def test_bootstrap_matches_direct_auc(self):
+        rng = np.random.default_rng(0)
+        parts = [pd.DataFrame({"fala": wave, "match": rng.permutation([1, 1] + [0] * (3 + wave)),
+                               ev.BASE: rng.random(5 + wave), "model": rng.random(5 + wave)}) for wave in range(5)]
+        direct = []
+        for draw in product(range(5), repeat=5):
+            sample = pd.concat([parts[i] for i in draw])
+            direct.append(roc_auc_score(sample.match, sample["model"]))
+        interval = ev.paired_bootstrap(pd.concat(parts, ignore_index=True), "model")["AUC"]
+        np.testing.assert_allclose(interval, np.percentile(direct, [2.5, 97.5]))
+
     def test_equal_budget_genetic_search(self):
         for with_mask in (True, False):
             seen = []
@@ -71,9 +84,13 @@ class ProjectTests(unittest.TestCase):
         self.assertEqual(self.dev.y_train.sum(), 360)
 
     def test_inputs_do_not_contain_decisions(self):
-        forbidden = {"iid", "id", "pid", "wave", "match", "outcome", "like", "dec", "dec_o", "attr"}
+        scorecard = {"dec", "match", "attr", "sinc", "intel", "fun", "amb", "shar", "like", "prob", "met"}
+        forbidden = {"iid", "id", "pid", "wave", "outcome", "match_es", "length", "you_call", "them_cal"}
+        forbidden |= scorecard | {f"{name}_o" for name in scorecard}
         X = self.dev.X_train
-        self.assertFalse(forbidden.intersection(map(sd.base_name, X)))
+        names = set(map(sd.base_name, X))
+        self.assertFalse(forbidden & names)
+        self.assertFalse([name for name in names if name.endswith(("_s", "_2", "_3"))])
         self.assertEqual(sd.short_features(X).shape[1], 22)
         self.assertEqual(len(self.dev.columns.all), len(set(self.dev.columns.all)))
         self.assertTrue({"race_man", "race_woman"} <= set(self.dev.columns.nominal))
