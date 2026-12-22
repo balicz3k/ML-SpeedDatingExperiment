@@ -43,6 +43,13 @@ Notatniki uruchamiaj po kolei (każdy korzysta z plików poprzedniego):
 | `9_organizator.ipynb` | przydział jednej rundy i prognoza po trzech rozmowach | `out/e3_historia.png`, `out/eksperymenty/e3_przydzial.csv` |
 | `demo_obrona.ipynb` | pokaz zapisanych wyników, bez treningu | – |
 
+Kontrole wniosków etapu 2 (siła regularyzacji, zagnieżdżona CV, krzywa uczenia po całych falach) liczy moduł
+`src/controls.py`, około 0,5 min. Zapisuje `out/eksperymenty/kontrola_*.csv`, `raport/wyniki_kontrole.tex`
+i `raport/tab_regularyzacja.tex`:
+```bash
+python -m src.controls
+```
+
 Czas na tym komputerze: notatnik 4 około 3 min, notatnik 5 około 8 min.
 Notatnik 6 czyta zapisane strojenie z `out/przebiegi/etap2_v2/` i bez ponownego strojenia trwa poniżej minuty.
 Pełne strojenie (`PRZELICZ = True`) trwało około 6 min. GPU nie jest potrzebne.
@@ -70,6 +77,7 @@ w `out/eksperymenty/`:
 | `zespoly.csv` | zespoły i ich składniki |
 | `grid.csv`, `optuna.csv`, `ga_rf.csv`, `ga.csv` | każda oceniona konfiguracja strojenia (GA: pokolenie, maska cech) |
 | `strojenie_podsumowanie.csv` | zwycięzcy metod strojenia: CV i holdout |
+| `kontrola_regularyzacja.csv`, `kontrola_zagniezdzona.csv`, `kontrola_krzywa_fal.csv` | kontrole wniosków etapu 2 na 13 falach |
 | `test_koncowy.csv` | jednorazowa ocena zamrożonych wariantów na teście |
 
 Pełne dzienniki strojenia są też w `out/przebiegi/etap2_v2/`. Notatnik 6 czyta ten katalog i przy zapisie wyników kopiuje te same próby do `out/eksperymenty/`.
@@ -77,7 +85,7 @@ Ponowne uruchomienie notatnika czyści jego pliki i zapisuje je od nowa, więc z
 
 ## Raport
 
-Źródło w LaTeX (szablon prowadzącego): `raport/raport.tex`. Wszystkie liczby w raporcie pochodzą z plików
+Źródło w LaTeX (szablon prowadzącego): `raport/raport.tex`. Większość liczb w raporcie pochodzi z plików
 generowanych przez notatniki (`raport/wyniki*.tex`, `raport/tab*.tex`, `raport/tabela_walidacja.tex`),
 a wykresy z `out/`.
 
