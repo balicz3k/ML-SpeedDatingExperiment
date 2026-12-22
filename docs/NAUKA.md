@@ -182,7 +182,8 @@ Wykresy `out/e2_zgodnosc_bledow.png`, `out/e2_bledy_w_grupach.png`, tabela `rapo
 | stacking | 0,556 | średnie wagi: ElasticNet 0,64, SVM 0,43, HGB 0,41, RF 0,24 |
 
 * Żaden zespół nie dochodzi do LR 22 (0,604). Względem LR 22 głosowanie miękkie ma średnio −0,029.
-* W top 10% na falę las trafia 46 matchy, a głosowanie miękkie 62.
+* W top 10% na falę las trafia 46 matchy, a głosowanie miękkie 62. ElasticNet i SVM mają po 60, więc względem nich zysk to tylko 2.
+* Wybór LR + ExtraTrees (45) zależy od ziarna selektora: reguła wskazałaby go dla 4 z 20 ziaren. Na teście ma najniższe AUC z dziewięciu finalistów.
 
 ---
 

@@ -1,12 +1,13 @@
 \section{Etap 2: porównanie modeli}
 \label{sec:modele}
-Wszystkie modele dostają te same 13 fal rozwojowych, ten sam potok przetwarzania
-i~te same 10 podziałów grupowych. Holdout i~test nie biorą udziału w~tym porównaniu.
+Wszystkie modele dostają te same 13 fal rozwojowych i~te same 10 podziałów grupowych.
+Większość korzysta z~potoku z~poprzednich sekcji. LR~22 używa tylko 22 cech, uzupełnia je
+medianą i~standaryzuje, a~CatBoost sam obsługuje braki i~kategorie. Holdout i~test nie biorą udziału w~tym porównaniu.
 Ustawienia są rozsądne, ale niestrojone. Las i~ExtraTrees mają po 150 drzew.
 
 Tabela~\ref{tab:modele} pokazuje wyniki. Najwyższe średnie ROC AUC ma
-\textbf{\BestModel}: różnica względem regresji bazowej wynosi średnio \GainMean{}
-i~występuje w~\GainWins{} z~10 podziałów. Odchylenie między podziałami jest
+\textbf{\BestModel}. Jest średnio o~\GainMean{} lepsza od regresji bazowej
+i~wygrywa z~nią w~\GainWins{} z~10 podziałów. Odchylenie między podziałami jest
 większe niż ta różnica, więc kolejność modeli nie jest pewna.
 Dla LR~22 przedział 95\% różnicy z~poprawką na zależne podziały~\cite{nadeau2003}
 sięga od $-$0,038 do 0,163, czyli obejmuje zero.
@@ -45,17 +46,17 @@ ROC AUC między ziarnami wynosi \SeedStdMax{} (\SeedStdModel).
 
 \section{Najpewniejsze predykcje (top 10\%)}
 Organizator może zaprosić tylko część par. Precision@k to odsetek matchy wśród
-$k$\% najwyżej ocenionych spotkań. Losowy wybór daje udział matchy w~danych
-(\MatchRateTrain\%).
+$k$\% najwyżej ocenionych spotkań. Losowy wybór daje udział matchy w~danych:
+\MatchRateTrain\% wszystkich par, a~średnio w~foldach 16,5\%.
 
-W~top 10\% najwyższy wynik ma \textbf{\BestTopModel}. Model z~najwyższym ROC AUC
-nie musi być najlepszy na krótkiej liście. Rysunek~\ref{fig:topk} pokazuje
+W~top 10\% najwyższy wynik ma \textbf{\BestTopModel}, czyli ten sam model, który prowadzi w~ROC AUC.
+Nie musi tak być, dlatego sprawdzam obie miary. Rysunek~\ref{fig:topk} pokazuje
 precision przy rosnącym udziale zaproszeń.
 
 \begin{figure}[H]
 \centering
 \includegraphics[width=\columnwidth]{../out/e2_precision_at_k.png}
-\caption{Precision@k na przewidywaniach spoza foldu. Linia przerywana oznacza losowy wybór.}
+\caption{Precision@k na przewidywaniach spoza foldu. Linia przerywana oznacza losowy wybór (średnia z~foldów).}
 \label{fig:topk}
 \end{figure}
 
@@ -81,6 +82,13 @@ wspólne przeoczenia (FN), Q-statystyka i~kappa. EN to LR ElasticNet.}
 \label{fig:bledy}
 \end{figure}
 
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.92\textwidth]{../out/e2_bledy_w_grupach.png}
+\caption{ROC AUC w~grupach dla regresji bazowej i~modelu z~najwyższym AUC.}
+\label{fig:grupy}
+\end{figure*}
+
 \section{Błędy w grupach danych}
 Sprawdzam ROC AUC i~błędy w~grupach: wiek, rasa, cel przyjścia, różnica wieku
 i~fala (tabela~\ref{tab:grupy} i~rysunek~\ref{fig:grupy}). Podaję też liczby osób,
@@ -103,21 +111,14 @@ w~każdej grupie. Tego tutaj nie sprawdzam.
 
 \input{tab_grupy.tex}
 
-\begin{figure*}[t]
-\centering
-\includegraphics[width=0.92\textwidth]{../out/e2_bledy_w_grupach.png}
-\caption{ROC AUC w~grupach dla regresji bazowej i~modelu z~najwyższym AUC.}
-\label{fig:grupy}
-\end{figure*}
-
 \section{Selekcja cech}
 Porównuję wariant bez selekcji z~trzema metodami: filtrem korelacji, RFE
 i~ważnością ExtraTrees. Selekcja jest dopasowywana tylko na części uczącej foldu.
-Wyniki pokazuje rysunek~\ref{fig:selekcja}. Najwyższy ma \SelModel{} z~metodą \SelMethod{} i~liczbą cech \SelK:
+Wyniki pokazuje rysunek~\ref{fig:selekcja}. Najwyższy wynik ma \SelModel{} z~\SelK{} kolumnami (po kodowaniu one-hot) wybranymi metodą \mbox{\SelMethod}:
 ROC AUC \SelAuc{} $\pm$ \SelStd. Dla lasu najlepszy wariant ma
-\SelBestModelAuc{} przy \SelBestModelK{} cechach.
+\SelBestModelAuc{} przy liczbie kolumn równej \SelBestModelK.
 Pełny zestaw ma \NAllFeatures{} kolumn po kodowaniu, zależnie od foldu.
-Cechy wybierane w~co najmniej 8 z~10 podziałów (\NStable):
+Kolumny wybierane w~co najmniej 8 z~10 podziałów (\NStable):
 \input{cechy_stabilne.tex}
 
 \textbf{Ten wynik jest zawyżony przez wybór.} To najlepszy z~wielu wariantów
@@ -128,6 +129,11 @@ ExtraTrees, od 5 do 130 kolumn), a~zewnętrzny fold mierzy tylko ten wybór. RFE
 podziału wewnętrznego) zamiast \OrdinaryBest. Wybierana liczba kolumn zmienia się
 między foldami, więc 45 nie jest stałą własnością danych.
 
+\textbf{Wybór zależy też od ziarna selektora.} Po końcowej ocenie powtórzyłem ten wariant
+z~\SeedsCount{} ziarnami lasu ExtraTrees. Średnie AUC w~CV wynosi \SeedsAuc{} (od \SeedsMin{}
+do \SeedsMax), a~na falach kontrolnych \SeedsHold. Reguła wskazałaby ten wariant tylko dla
+\SeedsChosen{} z~\SeedsCount{} ziaren. Wyniku końcowego nie zmieniam, ale sam wybór nie jest stabilny.
+
 Rysunek~\ref{fig:perm} pokazuje, o~ile spada AUC lasu po przemieszaniu jednej cechy.
 Odchylenia są zwykle większe niż średnie spadki, więc żadna pojedyncza cecha nie jest
 pewnie ważna.
@@ -135,7 +141,7 @@ pewnie ważna.
 \begin{figure}[H]
 \centering
 \includegraphics[width=\columnwidth]{../out/e2_selekcja_krzywa.png}
-\caption{Liczba cech a~ROC AUC. Czarny romb oznacza wariant bez selekcji.}
+\caption{Liczba kolumn po kodowaniu a~ROC AUC. Czarny romb oznacza wariant bez selekcji.}
 \label{fig:selekcja}
 \end{figure}
 
@@ -147,18 +153,18 @@ pewnie ważna.
 \end{figure}
 
 \section{Zespoły modeli}
-Składniki to regresja ElasticNet, las, HGB i~SVM. Sprawdzam głosowanie większościowe,
-głosowanie miękkie, stacking oraz bagging regresji i~HGB. Bagging ma 10 kopii,
+Składniki to regresja ElasticNet, las, HGB i~SVM. Sprawdzam głosowanie większościowe (hard),
+głosowanie miękkie (soft), stacking oraz bagging regresji i~HGB. Bagging ma 10 kopii,
 każda uczy się na próbie wielkości 80\% wierszy, losowanej ze zwracaniem.
 
 Wyniki są w~tabeli~\ref{tab:zespoly} i~na rysunku~\ref{fig:zespoly}.
 Najwyższe średnie AUC wśród zespołów ma \textbf{\BestEnsemble}.
 Względem najlepszego składnika (\BestComponent) różnica wynosi
-\EnsGain{} $\pm$ \EnsGainStd{} i~występuje w~\EnsWins{} z~10 podziałów.
+\EnsGain{} $\pm$ \EnsGainStd, a~zespół wygrywa w~\EnsWins{} z~10 podziałów.
 Względem najlepszego modelu pojedynczego różnica wynosi
 \EnsSingleGain{} $\pm$ \EnsSingleGainStd.
 Głosowanie miękkie ma AUC \SoftAuc, większościowe \HardAuc, stacking \StackAuc.
-Stacking nadał składnikom średnie wagi: ElasticNet \MetaEnet, las \MetaRf,
+Średnie współczynniki stackingu (nie są to udziały procentowe): ElasticNet \MetaEnet, las \MetaRf,
 HGB \MetaHgb, SVM \MetaSvm.
 Bagging regresji ma \BagEnetAuc, bagging HGB \BagHgbAuc.
 Przy baggingu regresji pojawiło się 88 ostrzeżeń o~braku zbieżności,
@@ -166,7 +172,8 @@ więc ten wynik czytam ostrożnie.
 
 W~top 10\% liczonym osobno na każdej fali las trafia \RfHits{} matchy,
 a~głosowanie miękkie \SoftHits. Zespół dodaje \SoftNew{} trafień i~traci \SoftLost.
-Bilans wynosi \SoftBalance{} przy \WaveBudget{} miejscach.
+Bilans wynosi \SoftBalance{} przy \WaveBudget{} miejscach. Las jest tu jednak słabym punktem
+odniesienia: ElasticNet i~SVM trafiają po 60 matchy, więc względem nich zysk to tylko 2.
 
 \input{tab_zespoly.tex}
 
@@ -206,13 +213,13 @@ Parametr & Wartości\\
 \end{tabularx}
 \end{table}
 
-\subsection{Trzy metody}
+\subsection{Metody strojenia}
 \textbf{Grid} sprawdza 16 kombinacji liścia i~odsetka cech (pozostałe parametry bez zmian).
 \textbf{Optuna}~\cite{akiba2019} i~oba algorytmy genetyczne mają po 60 ocen na ziarno.
 Optuna i~GA bez maski szukają w~tej samej przestrzeni pięciu parametrów.
 GA z~maską wybiera też cechy. Jeden bit steruje wszystkimi kolumnami one-hot
-danej cechy. Populacja ma 12 osobników, potem sześć pokoleń z~dwiema elitami
-i~ośmiorgiem dzieci. Fitness to średnie AUC.
+danej cechy. Pierwsza populacja ma 12 osobników. Każde z~sześciu kolejnych pokoleń
+tworzą dwie elity i~ośmioro dzieci. Fitness to średnie AUC.
 
 Mediana najlepszego AUC wynosi \GridMedian{} dla gridu, \OptunaMedian{} dla Optuny,
 \PureMedian{} dla GA bez maski i~\MaskMedian{} dla GA z~maską.
@@ -271,7 +278,7 @@ do opisu, nie służyła do wyboru.
 \begin{figure}[H]
 \centering
 \includegraphics[width=\columnwidth]{../out/e2_strojenie_budzet.png}
-\caption{Najlepszy dotąd średni ROC AUC a~liczba ocenionych konfiguracji.}
+\caption{Najlepsze dotąd średnie ROC AUC a~liczba ocenionych konfiguracji.}
 \label{fig:budzet}
 \end{figure}
 
@@ -283,7 +290,7 @@ metryk oraz czas. Na tej podstawie da się odtworzyć wybór.
 \begin{figure*}[t]
 \centering
 \includegraphics[width=0.85\textwidth]{../out/e2_test_koncowy.png}
-\caption{Test: krzywe ROC i~precision@k ustalonych wariantów.}
+\caption{Test: krzywe ROC i~precision@k regresji bazowej, lasu bez strojenia i~zamrożonego wariantu.}
 \label{fig:test}
 \end{figure*}
 
@@ -304,15 +311,16 @@ Baseline ma ROC AUC \TestBaseAuc, a~zamrożony wariant \TestFinalAuc{}
 (przedział przy losowaniu całych fal: \LowAuc--\HighAuc;
 różnica do baseline od \DiffLow{} do \DiffHigh).
 Przedział różnicy obejmuje zero. Powstał z~losowania zaledwie pięciu fal,
-więc sam jest mało dokładny i~może być zbyt wąski. W~tej samej tabeli najwyższe AUC testowe
-ma LR~22 (0,628). Tej kolejności nie używam do zmiany wyboru, a~sam wynik
+więc sam jest mało dokładny i~może być zbyt wąski. \textbf{Zamrożony wariant ma najniższe AUC i~AP
+z~dziewięciu finalistów na teście.} Najwyższe AUC ma LR~22 (0,628). Tej kolejności nie używam do zmiany wyboru, a~sam wynik
 nie jest niezależnym dowodem przewagi, bo ta lista cech powstała po pierwszej
 ocenie na teście.
 AP zamrożonego wariantu wynosi \TestFinalAp, precision@10\% \TestFinalPtop,
 a~AUC na części uczącej \TestFinalTrain.
 Średnie AUC liczone osobno w~każdej fali testowej to \MeanWave.
 Ta średnia jest niższa od AUC na wszystkich parach naraz, bo małe fale
-ważą tyle samo co duże, a~fale 16 i~18 mają AUC poniżej 0,5.
+ważą tyle samo co duże, a~fale 16 i~18 mają AUC poniżej 0,5. Wynik wspólny korzysta też
+z~różnic w~częstości matchy między falami.
 Przy pomijaniu jednej fali rozwojowej średnie AUC wynosi \LeaveAuc.
 
 Próg 0,5 wskazuje \HalfCount{} par i~trafia \HalfHits{} matchy (F1 \HalfF).
@@ -345,9 +353,9 @@ Baseline na wspólnej liście trafia \BaseHits{} matchy, a~przy podziale na fale
 \section{Wnioski i ograniczenia}
 \begin{itemize}
 \item Reguła CV wybrała \FinalVariant. Na teście ma on ROC AUC \TestFinalAuc{}
-wobec \TestBaseAuc{} dla regresji bazowej. Accuracy modelu ,,zawsze nie''
-wynosi \NoAccuracy. LR~22, drugi w~CV, ma na teście wyższe AUC, ale wybór
-został zamrożony wcześniej.
+wobec \TestBaseAuc{} dla regresji bazowej. To najniższe AUC wśród dziewięciu finalistów,
+więc najlepszy wynik w~CV nie przeniósł się na test. LR~22, drugi w~CV, ma na teście
+najwyższe AUC, ale wybór został zamrożony wcześniej.
 \item Wewnątrz pojedynczych fal testowych zamrożony wariant ma średnie AUC tylko
 \MeanWave, czyli poniżej losowego 0,5. Najsłabsze fale 16 i~18 mają 48 i~36 par,
 więc ta średnia jest niepewna. Organizator układa jednak listę właśnie w~obrębie
@@ -356,6 +364,10 @@ wydarzenia, a~tam przydatności modelu nie wykazałem.
 wariantów. Zagnieżdżona walidacja daje \NestedAuc, blisko holdoutu (\WinnerHold)
 i~testu (\TestFinalAuc). Mocniej regularyzowana regresja na wszystkich cechach
 ma w~CV \FullStrongAuc, więc $C$ baseline'u należało stroić.
+\item Wybór wariantu zależy od ziarna selektora cech (\SeedsChosen{} z~\SeedsCount{} ziaren),
+więc nie jest to dowód, że właśnie ten model jest najlepszy.
+\item W~fali~12 uczestnicy mogli powiedzieć ,,tak'' najwyżej połowie poznanych osób. To inne
+zasady niż w~pozostałych falach, a~fala jest w~części rozwojowej.
 \item Logarytm miał zmniejszyć skośność trzech cech. Dla dochodu działa (z~0,71 do
 $-$0,56), ale dla czesnego (z~$-$0,50 do $-$1,51) i~mediany SAT (z~$-$0,44
 do $-$0,58) ją zwiększa. Zostawiam to jako ograniczenie, żeby nie zmieniać

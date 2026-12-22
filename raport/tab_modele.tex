@@ -1,6 +1,6 @@
 \begin{table*}[t]
 \centering
-\caption{Porównanie na 13 falach: 2 razy 5 foldów grupowych. Średnia i dla pierwszych trzech miar odchylenie standardowe. Czas uczenia na fold.}
+\caption{Porównanie na 13 falach: 2 razy 5 foldów grupowych. Podano średnie, a dla pierwszych trzech miar także odchylenie standardowe. Czas dotyczy uczenia na jednym foldzie.}
 \label{tab:modele}
 \footnotesize
 \setlength{\tabcolsep}{3pt}
@@ -8,17 +8,17 @@
 \toprule
 Model & Ustawienia & ROC AUC & AP & P@10\% & P@20\% & F1 (0,5) & AUC uczenie & Czas [s]\\
 \midrule
-LR 22 & 22 cechy, $C=0{,}01$ & 0{,}604 $\pm$ 0{,}061 & 0{,}255 $\pm$ 0{,}059 & 0{,}278 $\pm$ 0{,}067 & 0{,}247 & 0{,}000 & 0{,}665 & 0{,}01\\
-ExtraTrees & ExtraTrees, 150 drzew, liść $\geq 10$ & 0{,}571 $\pm$ 0{,}051 & 0{,}210 $\pm$ 0{,}051 & 0{,}202 $\pm$ 0{,}099 & 0{,}210 & 0{,}092 & 0{,}982 & 0{,}37\\
-LR ElasticNet & regresja logistyczna L1+L2, $C=0{,}1$ & 0{,}569 $\pm$ 0{,}030 & 0{,}226 $\pm$ 0{,}044 & 0{,}275 $\pm$ 0{,}088 & 0{,}234 & 0{,}274 & 0{,}798 & 0{,}44\\
-SVM & SVM z jądrem RBF, $C=1$ & 0{,}569 $\pm$ 0{,}051 & 0{,}237 $\pm$ 0{,}072 & 0{,}257 $\pm$ 0{,}136 & 0{,}221 & 0{,}230 & 0{,}983 & 0{,}21\\
-RF & las losowy, 150 drzew, liść $\geq 10$ & 0{,}564 $\pm$ 0{,}067 & 0{,}205 $\pm$ 0{,}057 & 0{,}199 $\pm$ 0{,}093 & 0{,}201 & 0{,}003 & 0{,}983 & 0{,}54\\
-HGB & gradient boosting (HGB), głęb. 3, 200 drzew & 0{,}563 $\pm$ 0{,}050 & 0{,}210 $\pm$ 0{,}033 & 0{,}209 $\pm$ 0{,}072 & 0{,}204 & 0{,}245 & 0{,}950 & 0{,}43\\
-MLP & sieć MLP, 32 neurony & 0{,}553 $\pm$ 0{,}060 & 0{,}213 $\pm$ 0{,}054 & 0{,}212 $\pm$ 0{,}082 & 0{,}209 & 0{,}150 & 1{,}000 & 1{,}29\\
-kNN & $k$ najbliższych sąsiadów, $k=50$ & 0{,}548 $\pm$ 0{,}066 & 0{,}201 $\pm$ 0{,}050 & 0{,}210 $\pm$ 0{,}066 & 0{,}199 & 0{,}000 & 0{,}741 & 0{,}03\\
+LR 22 & 22 cechy, $C=0{,}01$ & 0{,}604 $\pm$ 0{,}061 & 0{,}255 $\pm$ 0{,}059 & 0{,}278 $\pm$ 0{,}067 & 0{,}247 & 0{,}000 & 0{,}665 & 0{,}06\\
+ExtraTrees & ExtraTrees, 150 drzew, liść $\geq 10$ & 0{,}571 $\pm$ 0{,}051 & 0{,}210 $\pm$ 0{,}051 & 0{,}202 $\pm$ 0{,}099 & 0{,}210 & 0{,}092 & 0{,}982 & 0{,}59\\
+LR ElasticNet & regresja logistyczna L1+L2, $C=0{,}1$ & 0{,}569 $\pm$ 0{,}030 & 0{,}226 $\pm$ 0{,}044 & 0{,}275 $\pm$ 0{,}088 & 0{,}234 & 0{,}274 & 0{,}798 & 0{,}49\\
+SVM & SVM z jądrem RBF, $C=1$ & 0{,}569 $\pm$ 0{,}051 & 0{,}237 $\pm$ 0{,}072 & 0{,}257 $\pm$ 0{,}136 & 0{,}221 & 0{,}230 & 0{,}983 & 0{,}31\\
+RF & las losowy, 150 drzew, liść $\geq 10$ & 0{,}564 $\pm$ 0{,}067 & 0{,}205 $\pm$ 0{,}057 & 0{,}199 $\pm$ 0{,}093 & 0{,}201 & 0{,}003 & 0{,}983 & 0{,}57\\
+HGB & gradient boosting (HGB), głęb. 3, 200 drzew & 0{,}563 $\pm$ 0{,}050 & 0{,}210 $\pm$ 0{,}033 & 0{,}209 $\pm$ 0{,}072 & 0{,}204 & 0{,}245 & 0{,}950 & 0{,}54\\
+MLP & sieć MLP, 32 neurony & 0{,}553 $\pm$ 0{,}060 & 0{,}213 $\pm$ 0{,}054 & 0{,}212 $\pm$ 0{,}082 & 0{,}209 & 0{,}150 & 1{,}000 & 3{,}22\\
+kNN & $k$ najbliższych sąsiadów, $k=50$ & 0{,}548 $\pm$ 0{,}066 & 0{,}201 $\pm$ 0{,}050 & 0{,}210 $\pm$ 0{,}066 & 0{,}199 & 0{,}000 & 0{,}741 & 0{,}12\\
 LR (baseline) & regresja logistyczna, $C=1$ (etap 1) & 0{,}542 $\pm$ 0{,}027 & 0{,}209 $\pm$ 0{,}051 & 0{,}229 $\pm$ 0{,}087 & 0{,}196 & 0{,}237 & 0{,}835 & 0{,}07\\
-CatBoost & CPU, 120 iteracji, głęb. 4 & 0{,}538 $\pm$ 0{,}065 & 0{,}199 $\pm$ 0{,}045 & 0{,}180 $\pm$ 0{,}099 & 0{,}170 & 0{,}000 & 0{,}880 & 0{,}40\\
-Dummy & losowy (częstość klas) & 0{,}496 $\pm$ 0{,}028 & 0{,}166 $\pm$ 0{,}034 & 0{,}174 $\pm$ 0{,}073 & 0{,}178 & 0{,}154 & 0{,}505 & 0{,}03\\
+CatBoost & gradient boosting (CatBoost), głęb. 4, 120 drzew & 0{,}538 $\pm$ 0{,}065 & 0{,}199 $\pm$ 0{,}045 & 0{,}180 $\pm$ 0{,}099 & 0{,}170 & 0{,}000 & 0{,}880 & 0{,}90\\
+Dummy & losowy (częstość klas) & 0{,}496 $\pm$ 0{,}028 & 0{,}166 $\pm$ 0{,}034 & 0{,}174 $\pm$ 0{,}073 & 0{,}178 & 0{,}154 & 0{,}505 & 0{,}13\\
 \bottomrule
 \end{tabular}
 \end{table*}

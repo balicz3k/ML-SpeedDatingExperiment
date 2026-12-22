@@ -51,10 +51,10 @@ Na danych z~eksperymentu speed dating sprawdzam, czy da się przewidzieć,
 Punktem wyjścia są ankiety uczestników i~informacje organizacyjne znane przed rozmową.
 W~zbiorze są 4184 spotkania, w~tym 690 matchy. Całe wydarzenia odkładam do oceny,
 żeby model nie znał żadnej osoby z~testu.
-Reguła wyboru wskazała wariant \FinalVariant. Na pięciu falach testowych
-uzyskał on ROC AUC \TestFinalAuc{} wobec \TestBaseAuc{} dla regresji bazowej.
-Przedział różnicy obejmuje zero, a~najwyższe AUC na teście ma inny model
-z~tej samej tabeli. Wyboru nie zmieniam po obejrzeniu testu.
+Reguła wyboru wskazała regresję logistyczną na 45 kolumnach wybranych metodą
+\mbox{ExtraTrees}. Na pięciu falach testowych uzyskała ona ROC AUC \TestFinalAuc{} wobec \TestBaseAuc{} dla regresji bazowej.
+Przedział różnicy obejmuje zero, a~wszystkie pozostałe warianty z~finału mają na teście
+wyższe AUC. Wyboru nie zmieniam po obejrzeniu testu.
 Spośród \GlobalCount{} najwyżej ocenionych par matchem zakończyły się \TestGlobal{}
 spotkania, a~losowy wybór dałby średnio \Expected. Gdy miejsca rozdzielam osobno na każdym wydarzeniu, liczba trafień wynosi \TestLocal.
 Ankiety sprzed rozmowy dają więc tylko słaby sygnał.
@@ -77,7 +77,7 @@ moment -- przed rozmową; cechy -- ankiety obu osób z~zapisu (wiek, rasa, kieru
 studiów, zainteresowania, czego szukają u~partnera) i~informacje o~wydarzeniu;
 cel -- \texttt{match} = 1, gdy obie osoby powiedziały ,,tak''.
 Wśród informacji o~wydarzeniu jest numer rozmowy (\texttt{order}). Zakładam więc,
-że harmonogram powstaje przed predykcją. Model LR~22 nie używa tej kolumny.
+że harmonogram powstaje przed predykcją. Mała regresja LR~22 (sekcja~\ref{sec:modele}) nie używa tej kolumny.
 
 \subsection{Kryterium użyteczności}
 Jeżeli zawsze odpowiem ,,brak matcha'', uzyskam na teście accuracy \NoAccuracy{},
@@ -124,12 +124,14 @@ Kolumna & Znaczenie & Typ\\
 Jednostronne ,,tak'' i~dwa ,,nie'' oznaczają tę samą klasę ujemną.
 
 \textbf{Braki:} w~123 kolumnach wejściowych części rozwojowej brakuje 5,4\% wartości.
-Zostawiam stałą listę wyłączeń z~pierwszej analizy: \texttt{expnum} obu osób
-oraz \texttt{mn\_sat} i~\texttt{income} mężczyzny. Nie tworzę sztucznych braków.
+Z~powodu wielu braków wyłączam cztery kolumny: \texttt{expnum} obu osób
+oraz \texttt{mn\_sat} i~\texttt{income} mężczyzny. Lista jest stała i~nie zależy
+od podziału walidacji.
 
 \textbf{Błędy:} literówki w~tekstach (np.\ \emph{finanace}), liczby zapisane jako tekst
-z~przecinkami, kilka osób, którym punkty preferencji nie sumują się do 100. Największy
-problem z~porównaniem odpowiedzi to różne skale ankiet w~kolejnych falach.
+z~przecinkami, punkty preferencji, które nie sumują się do 100. W~bloku \texttt{1\_1}
+dotyczy to 9 osób, w~\texttt{2\_1} 19, a~w~\texttt{4\_1} 113, głównie z~fal 6--9,
+w~których użyto innej skali.
 Przeliczam kompletne bloki preferencji obu osób na udziały w~100 punktach.
 Gdy brakuje informacji o~pochodzeniu, zgodność pozostaje nieznana, a~nie równa zeru.
 
@@ -174,7 +176,7 @@ mają wspólnych uczestników.
 \item \textbf{Rozwój:} 2270 par, 13 fal. Dwa podziały na pięć grup
 (\texttt{GroupKFold}, ziarna 42 i~43). Każda fala trafia raz do walidacji
 w~każdym powtórzeniu. Średnia z~10 wyników nadaje równą wagę foldom.
-\item \textbf{Kontrola:} 1026 par, fale 4, 14 i~15. Odkładam je przed
+\item \textbf{Kontrola (holdout):} 1026 par, fale 4, 14 i~15. Odkładam je przed
 porównaniem modeli. Po zamrożeniu wyboru dołączam je do rozwoju:
 łącznie 3296 spotkań na 16 falach do końcowego uczenia.
 \item \textbf{Test:} \TestPairs{} par, fale 1, 2, 9, 16 i~18. Te fale służą
@@ -212,18 +214,19 @@ uczelni przed standaryzacją logarytmuję);
 \end{enumerate}
 
 \textbf{Uzupełnianie braków.} Porównałem pięć metod: trzy proste (średnia, mediana,
-najczęstsza wartość) i~dwie zaawansowane: KNN (wartość z~5 najbardziej podobnych osób)
-oraz MICE (każda kolumna przewidywana regresją z~pozostałych). Na rysunku~\ref{fig:imp}
-widać, że metody proste wstawiają wszędzie tę samą liczbę i~tworzą sztuczny ,,pik'',
-a~KNN i~MICE lepiej zachowują kształt rozkładu.
+najczęstsza wartość) i~dwie zaawansowane: KNN (średnia z~5 najbardziej podobnych wierszy)
+oraz MICE (kolumna przewidywana regresją z~innych kolumn liczbowych). Na rysunku~\ref{fig:imp}
+widać, że metody proste wstawiają wszędzie tę samą liczbę i~tworzą sztuczny ,,pik''.
+Kształt rozkładu najlepiej zachowuje KNN. MICE daje w~tych kolumnach podobne skupienie
+wartości jak metody proste. Nie osiągnęło też kryterium zbieżności w~10 iteracjach.
 
-\begin{figure}[H]
+\begin{figure*}[t]
 \centering
-\includegraphics[width=\columnwidth]{../out/imputacja_rozklady.png}
+\includegraphics[width=0.95\textwidth]{../out/imputacja_rozklady.png}
 \caption{Rozkład trzech kolumn po uzupełnieniu braków pięcioma metodami;
 czarna linia -- prawdziwe (nieuzupełniane) wartości.}
 \label{fig:imp}
-\end{figure}
+\end{figure*}
 
 \textbf{Baseline.} Regresja logistyczna bez strojenia ($C=1$, wagi klas wyrównujące
 rzadkość matchy). Porównuję ją z~modelem losowym (\texttt{DummyClassifier}).
