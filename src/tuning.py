@@ -165,7 +165,7 @@ def genetic_search(seed, n_features, assess, with_mask, generations):
 
 
 def run(directory, n_jobs=8, quick=False):
-    """Każde uruchomienie dostaje nowy katalog. Tryb próbny nie zastępuje pełnych logów."""
+    """Stroi las wszystkimi metodami i zapisuje próby w nowym katalogu. `quick` to krótki test działania."""
     directory = Path(directory)
     directory.mkdir(parents=True, exist_ok=False)
     data = sd.development_data(sd.load_data())

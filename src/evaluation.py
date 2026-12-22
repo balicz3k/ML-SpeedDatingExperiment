@@ -19,7 +19,7 @@ RUN = sd.OUT / "przebiegi" / "etap2_v2"
 
 
 def load_trials(data, directory=RUN):
-    """Nie używamy starej maski po zmianie schematu kolumn lub podziału."""
+    """Wczytuje zapisane próby i sprawdza, czy pasują do obecnych kolumn i podziału."""
     meta = json.loads((directory / "protocol.json").read_text())
     splits = sd.group_splits(data.X_train, data.y_train, data.groups_train)
     waves = [sorted(data.groups_train.iloc[j].unique().tolist()) for _, j in splits]

@@ -39,7 +39,7 @@ NOMINAL_BASE = ["race", "goal", "field_cd", "career_c", "condtn"]
 SKEWED_BASE = ["income", "tuition", "mn_sat"]
 POINT_BLOCKS = ["1_1", "2_1", "4_1"]
 TRAITS = ["attr", "sinc", "intel", "fun", "amb", "shar"]
-# Zamrożona lista wyłączeń z etapu 1. Nie liczymy jej od nowa na walidacji.
+# Kolumny wyłączone w etapie 1. Lista jest stała, więc nie zależy od podziału walidacji.
 SPARSE_COLUMNS = ["expnum_woman", "expnum_man", "mn_sat_man", "income_man"]
 HOLDOUT_WAVES = (4, 14, 15)
 TEST_WAVES = (1, 2, 9, 16, 18)
@@ -254,7 +254,7 @@ def group_splits(X, y, groups, n_splits=5, repeats=2, seed=SEED):
 
 
 def holdout_split(X, y, groups):
-    """Indeksy historycznie ustalonych fal kontrolnych w pełnym train."""
+    """Indeksy ustalonych fal kontrolnych w pełnym train."""
     mask = np.isin(np.asarray(groups), HOLDOUT_WAVES)
     return np.flatnonzero(~mask), np.flatnonzero(mask), list(HOLDOUT_WAVES)
 

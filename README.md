@@ -50,7 +50,7 @@ i `raport/tab_regularyzacja.tex`:
 python -m src.controls
 ```
 
-Czas na tym komputerze: notatnik 4 około 3 min, notatnik 5 około 8 min.
+Orientacyjny czas: notatnik 4 około 3 min, notatnik 5 około 8 min.
 Notatnik 6 czyta zapisane strojenie z `out/przebiegi/etap2_v2/` i bez ponownego strojenia trwa poniżej minuty.
 Pełne strojenie (`PRZELICZ = True`) trwało około 6 min. GPU nie jest potrzebne.
 
@@ -78,7 +78,7 @@ w `out/eksperymenty/`:
 | `grid.csv`, `optuna.csv`, `ga_rf.csv`, `ga.csv` | każda oceniona konfiguracja strojenia (GA: pokolenie, maska cech) |
 | `strojenie_podsumowanie.csv` | zwycięzcy metod strojenia: CV i holdout |
 | `kontrola_regularyzacja.csv`, `kontrola_zagniezdzona.csv`, `kontrola_krzywa_fal.csv` | kontrole wniosków etapu 2 na 13 falach |
-| `test_koncowy.csv` | jednorazowa ocena zamrożonych wariantów na teście |
+| `test_koncowy.csv` | ocena ustalonych wariantów na teście |
 
 Pełne dzienniki strojenia są też w `out/przebiegi/etap2_v2/`. Notatnik 6 czyta ten katalog i przy zapisie wyników kopiuje te same próby do `out/eksperymenty/`.
 Ponowne uruchomienie notatnika czyści jego pliki i zapisuje je od nowa, więc z plików da się odtworzyć każdy wybór.
